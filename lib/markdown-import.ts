@@ -764,7 +764,7 @@ export function parseWeeklyCalibrationFromMarkdown(
       continue;
     }
 
-    // Connection / Flirting Rehearsal fields
+    // Connection Rehearsal fields
     const connectionSituationMatch = line.match(
       /^\s*-\s+\*\*Situation \/ Context:\*\*\s*(.*)$/
     );

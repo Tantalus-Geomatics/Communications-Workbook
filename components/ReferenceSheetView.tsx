@@ -68,14 +68,14 @@ export default function ReferenceSheetView({
           </strong>{' '}
           and{' '}
           <strong className="font-semibold text-[#1D5C59]">
-            warm, safe connection (Pillar 2)
+            warmth &amp; playful connection (Pillar 2)
           </strong>
           .
         </p>
 
         <div className="rounded-lg border border-[#D3E5E3] bg-[#F4F8F7] p-4 max-w-3xl">
           <p className="text-xs font-bold text-[#134E4A] mb-1">
-            Pillar 2 Core Philosophy: Safe Flirting &amp; Connection
+            Pillar 2 Core Philosophy: Warmth &amp; Playful Connection
           </p>
           <p className="text-sm leading-relaxed text-[#1E293B]">
             {WORKBOOK_INTRO.pillar2Philosophy}
@@ -207,7 +207,7 @@ export default function ReferenceSheetView({
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              Pillar 2: Connection &amp; Safe Flirting (4)
+              Pillar 2: Warmth &amp; Playful Connection (4)
             </button>
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function ReferenceSheetView({
             const pillarLabel =
               skill.pillar === 'conflict'
                 ? 'Pillar 1: Conflict'
-                : 'Pillar 2: Connection & Safe Flirting';
+                : 'Pillar 2: Warmth & Playful Connection';
 
             return (
               <article
@@ -466,7 +466,7 @@ export default function ReferenceSheetView({
             <strong className="font-semibold text-[#1E3A5F]">solo rehearsal</strong>{' '}
             to{' '}
             <strong className="font-semibold text-[#1D5C59]">
-              high-stakes conflict or romantic interest
+              high-stakes friction or high-interest connection
             </strong>
             .
           </p>
@@ -487,7 +487,7 @@ export default function ReferenceSheetView({
                     Pillar 1 Focus (Conflict)
                   </th>
                   <th className="py-3.5 px-4 text-xs font-bold text-[#134E4A]">
-                    Pillar 2 Focus (Connection &amp; Safe Flirting)
+                    Pillar 2 Focus (Warmth &amp; Playful Connection)
                   </th>
                 </tr>
               </thead>

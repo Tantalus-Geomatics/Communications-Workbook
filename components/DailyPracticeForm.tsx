@@ -63,7 +63,7 @@ function renderSkillOptgroups() {
           </option>
         ))}
       </optgroup>
-      <optgroup label="Pillar 2: Connection & Safe Flirting">
+      <optgroup label="Pillar 2: Warmth & Playful Connection">
         {PILLAR_2_SKILLS.map((skill) => (
           <option key={skill.id} value={skill.name}>
             {skill.name}

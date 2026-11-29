@@ -63,14 +63,14 @@ export interface SafetyCueRow {
 
 export const WORKBOOK_INTRO = {
   title: 'Communication Mastery & Deliberate Practice Workbook',
-  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. Just as you would prepare and run mock scenarios before an important field test, this workbook gives you a structured system to train both steadiness under conflict (Pillar 1) and warm, safe connection (Pillar 2).',
+  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. Just as you would prepare and run mock scenarios before an important field test, this workbook gives you a structured system to train both steadiness under conflict (Pillar 1) and warmth & playful connection (Pillar 2).',
   pillar2Philosophy:
-    'Safe flirting is not a performance or a persuasion tactic. It is warm, playful curiosity offered with zero obligation and an open exit. When someone feels completely free to say "no," step back, or keep things purely friendly without facing pressure, guilt, or awkwardness, they feel genuinely safe around you.',
+    'Playful connection is not a performance or a persuasion tactic. It is warm, lighthearted curiosity offered with zero obligation and an open exit. When someone feels completely free to say "no," step back, or keep things purely casual without facing pressure, guilt, or awkwardness, they feel genuinely safe and at ease around you.',
   sections: [
     {
       label: 'Section 1 — Reference Sheet',
       description:
-        'Review all eight core micro-skills across Pillar 1 (Conflict) and Pillar 2 (Connection & Safe Flirting), check the Safety & Reciprocity Guide, and browse the Feelings & Needs vocabulary.',
+        'Review all eight core micro-skills across Pillar 1 (Conflict) and Pillar 2 (Warmth & Playful Connection), check the Safety & Reciprocity Guide, and browse the Feelings & Needs vocabulary.',
     },
     {
       label: 'Section 2 — Daily Practice & Tier Log',
@@ -437,7 +437,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
     subtitle: 'Low-Stakes Game of Catch',
     fullHeading: 'Skill 7: Playful Banter With an Open Exit',
     corePrinciple:
-      'Healthy flirting works like a low-stakes game of catch, rooted in NVC\'s principle of Requests Over Demands. You toss one lighthearted observation, playful assumption, or gentle tease—and then pause to read cues. If they toss it back, you keep playing; if they respond neutrally or seem busy, you smoothly return to friendly conversation with zero resentment or pursuit.',
+      'Lighthearted rapport works like a low-stakes game of catch, rooted in NVC\'s principle of Requests Over Demands. You toss one playful observation, lighthearted assumption, or gentle tease—and then pause to read the other person\'s cues. If they toss it back, you keep playing; if they respond neutrally or seem busy, you smoothly return to friendly conversation with zero resentment or pursuit.',
     comparisonHeading: 'Examples: Pressured / Pursuing vs. Playful With an Open Exit',
     quickCue: 'One toss, one pause. Offer invitations with zero obligation and respect the very first Yellow/Red cue cleanly.',
     examples: [
@@ -535,7 +535,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
       {
         title: 'Separate Outcome From Worth',
         detail:
-          'A neutral response or a "no" means mismatch of timing or interest, not that you did something wrong or made someone unsafe.',
+          'A neutral response or a "no" means mismatch of timing or interest, not that you did something wrong or made someone uncomfortable.',
       },
     ],
   },
@@ -649,7 +649,7 @@ export const PRACTICE_TIERS: PracticeTierInfo[] = [
     pillar1Focus:
       'Empathy before education; voicing small discomforts within 24 hours.',
     pillar2Focus:
-      'Practicing genuine curiosity, lighthearted banter, and grounded humor with friends and peers.',
+      'Practicing Dale Carnegie curiosity, lighthearted banter, and grounded humor with friends and peers.',
     dailyTitle: 'Tier 3: Trusted Circle (Friends, Family, or Colleagues)',
     dailyOpportunityLabel: 'Planned Opportunity',
     dailyOpportunityPlaceholder:
@@ -662,21 +662,21 @@ export const PRACTICE_TIERS: PracticeTierInfo[] = [
     id: 'tier4',
     tierLabel: 'Tier 4: High-Stakes',
     shortName: 'High-Stakes',
-    environment: 'Friction OR Romantic Interest',
+    environment: 'Friction OR High-Interest Connection',
     description:
       'Applying steadiness under real activation—whether regulating defensiveness during conflict or initiating warm banter/interest while calibrating Green/Yellow/Red cues.',
     pillar1Focus:
       'Pausing defensiveness, catching sharp tone, and validating impact during conflict.',
     pillar2Focus:
-      'Initiating playful banter or expressing genuine interest with someone you\'re attracted to while reading Green/Yellow/Red cues and keeping an open exit.',
-    dailyTitle: 'Tier 4: High-Stakes (Friction OR Romantic Interest)',
+      'Initiating playful banter or expressing genuine interest in high-stakes social moments while reading Green/Yellow/Red cues and keeping an open exit.',
+    dailyTitle: 'Tier 4: High-Stakes (Friction OR High-Interest Connection)',
     dailyOpportunityLabel: 'Planned or Unplanned Opportunity',
     dailyOpportunityPlaceholder:
-      'e.g., Navigating a tough client quote, holding a boundary, or starting a warm playful chat with someone you find intriguing',
+      'e.g., Navigating a tough client quote, holding a boundary, or starting a warm playful chat in a high-interest social moment',
     dailyReflectionPlaceholder:
       'Did I achieve my goal? How well did I regulate my nervous system or honor cues?',
     weeklyExamplePlan:
-      'Voice small discomforts within 24h; honor first Yellow/Red cue cleanly in social/dating moments.',
+      'Voice small discomforts within 24h; honor first Yellow/Red cue cleanly in social/connection moments.',
   },
 ];
 

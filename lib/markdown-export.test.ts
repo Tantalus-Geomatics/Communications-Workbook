@@ -85,7 +85,8 @@ test('formatWeeklyCalibrationToMarkdown escapes pipes/newlines and renders Pilla
   assert.match(md, /\*\*Primary Weekly Micro-Skill Theme:\*\* Playful Banter With an Open Exit/);
   assert.match(md, /### Connection, Warmth & Safety Audit/);
   assert.match(md, /1\. \*\*Easiest Positive Interactions This Week:\*\* Low-stakes barista banter/);
-  assert.match(md, /- \*\*Mode:\*\* Connection \/ Flirting Rehearsal/);
+  assert.match(md, /- \*\*Mode:\*\* Connection Rehearsal/);
+  assert.match(md, /### Connection Rehearsal/);
   assert.match(md, /- \*\*Observation-Based Opener or Appreciation:\*\* Loved your focus/);
   assert.match(md, /- \*\*Clean, Open Exit \(If Yellow\/Red Cue\):\*\* Enjoy the rest of your session!/);
 });

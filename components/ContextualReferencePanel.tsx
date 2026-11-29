@@ -128,7 +128,7 @@ export default function ContextualReferencePanel({
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              Connection &amp; Safety
+              Connection
             </button>
           </div>
         )}

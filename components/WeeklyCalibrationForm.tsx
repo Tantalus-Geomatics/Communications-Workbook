@@ -56,7 +56,7 @@ function renderSkillOptgroups() {
           </option>
         ))}
       </optgroup>
-      <optgroup label="Pillar 2: Connection & Safe Flirting">
+      <optgroup label="Pillar 2: Warmth & Playful Connection">
         {PILLAR_2_SKILLS.map((skill) => (
           <option key={skill.id} value={skill.name}>
             {skill.name}
@@ -751,9 +751,9 @@ export default function WeeklyCalibrationForm({
               <p className="text-sm text-[#334155]">
                 {data.redo.mode === 'connection' ? (
                   <>
-                    Pick a social or dating moment where you held back, felt awkward, or froze—and script a{' '}
+                    Pick one moment where you froze up, stayed stuck in interview mode, or felt awkward—and script a{' '}
                     <strong className="font-semibold text-[#134E4A]">
-                      warm, low-pressure Connection Rehearsal
+                      grounded Connection Rehearsal
                     </strong>{' '}
                     with a clean open exit.
                   </>
@@ -807,7 +807,7 @@ export default function WeeklyCalibrationForm({
                     : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
-                Connection / Flirting Rehearsal
+                Connection Rehearsal
               </button>
             </div>
           </div>

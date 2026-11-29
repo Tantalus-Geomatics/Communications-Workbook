@@ -86,7 +86,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
       entry: data.tiers.tier3,
     },
     {
-      heading: '### Tier 4: High-Stakes (Friction OR Romantic Interest)',
+      heading: '### Tier 4: High-Stakes (Friction OR High-Interest Connection)',
       opportunityLabel: 'Planned or Unplanned Opportunity',
       entry: data.tiers.tier4,
     },
@@ -139,7 +139,7 @@ export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): 
 
   const modeLabel =
     data.redo.mode === 'connection'
-      ? 'Connection / Flirting Rehearsal'
+      ? 'Connection Rehearsal'
       : 'Conflict Redo (NVC)';
 
   const lines: string[] = [
@@ -182,7 +182,7 @@ export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): 
     `  - **3. Need** *(because I value/need...)*: ${fieldOrBlank(data.redo.need)}`,
     `  - **4. Request** *(Would you be willing to...?)*: ${fieldOrBlank(data.redo.request)}`,
     '',
-    '### Connection / Flirting Rehearsal',
+    '### Connection Rehearsal',
     '',
     `- **Situation / Context:** ${fieldOrBlank(data.redo.connectionSituation)}`,
     `- **What Actually Happened (or What Held Me Back):** ${fieldOrBlank(data.redo.whatHeldMeBack)}`,
