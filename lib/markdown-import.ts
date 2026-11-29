@@ -1,10 +1,11 @@
 import {
+  coerceReciprocityCue,
+  coerceSkill,
   createDefaultDailyLog,
   createDefaultWeeklyCalibration,
   normalizeDailyLog,
   normalizeWeeklyCalibration,
   type DailyLogData,
-  type DailyTierEntry,
   type WeeklyCalibrationData,
   type WeeklyTierEntry,
 } from './workbook-types';
@@ -232,7 +233,7 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
     );
     if (primarySkillMatch) {
       commitActiveField();
-      result.primaryMicroSkillFocus = cleanFieldValue(primarySkillMatch[1]) as DailyLogData['primaryMicroSkillFocus'];
+      result.primaryMicroSkillFocus = coerceSkill(cleanFieldValue(primarySkillMatch[1]));
       continue;
     }
 
@@ -289,6 +290,16 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
       continue;
     }
 
+    const openExitBoundaryMatch = line.match(
+      /^\s*-\s+\[([xX ])\]\s+\*\*Open-Exit \/ Zero-Obligation Boundary:\*\*/
+    );
+    if (openExitBoundaryMatch) {
+      commitActiveField();
+      result.boundaries.openExitZeroObligation =
+        openExitBoundaryMatch[1].toLowerCase() === 'x';
+      continue;
+    }
+
     // Part B: Tier fields
     if (currentTier) {
       const tierRef = result.tiers[currentTier];
@@ -309,9 +320,7 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
       const tierSkillMatch = line.match(/^\s*-\s+\*\*Target Micro-Skill:\*\*\s*(.*)$/);
       if (tierSkillMatch) {
         commitActiveField();
-        tierRef.targetMicroSkill = cleanFieldValue(
-          tierSkillMatch[1]
-        ) as DailyTierEntry['targetMicroSkill'];
+        tierRef.targetMicroSkill = coerceSkill(cleanFieldValue(tierSkillMatch[1]));
         continue;
       }
 
@@ -337,6 +346,29 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
           },
           () => tierRef.postReflection,
           reflectionMatch[1]
+        );
+        continue;
+      }
+
+      const cueReadMatch = line.match(
+        /^\s*-\s+\*\*Cue Read \(Reciprocity Calibration\):\*\*\s*(.*)$/
+      );
+      if (cueReadMatch) {
+        commitActiveField();
+        tierRef.cueRead = coerceReciprocityCue(cleanFieldValue(cueReadMatch[1]));
+        continue;
+      }
+
+      const safetyExitMatch = line.match(
+        /^\s*-\s+\*\*Safety & Exit Check:\*\*\s*(.*)$/
+      );
+      if (safetyExitMatch) {
+        setSimpleField(
+          (v) => {
+            tierRef.safetyExitCheck = v;
+          },
+          () => tierRef.safetyExitCheck,
+          safetyExitMatch[1]
         );
         continue;
       }
@@ -417,6 +449,20 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
       continue;
     }
 
+    const connectionWinMatch = line.match(
+      /^\s*-\s+\*\*One Positive Connection Win:\*\*\s*(.*)$/
+    );
+    if (connectionWinMatch) {
+      setSimpleField(
+        (v) => {
+          result.eveningDebrief.positiveConnectionWin = v;
+        },
+        () => result.eveningDebrief.positiveConnectionWin,
+        connectionWinMatch[1]
+      );
+      continue;
+    }
+
     // Continuation line for multi-line textarea fields
     if (activeFieldRef.current) {
       const prev = activeFieldRef.current.get();
@@ -488,7 +534,7 @@ export function parseWeeklyCalibrationFromMarkdown(
       continue;
     }
 
-    if (/^##\s+/.test(trimmed)) {
+    if (/^###?\s+/.test(trimmed)) {
       commitActiveField();
       continue;
     }
@@ -505,9 +551,7 @@ export function parseWeeklyCalibrationFromMarkdown(
     );
     if (themeMatch) {
       commitActiveField();
-      result.primaryWeeklyTheme = cleanFieldValue(
-        themeMatch[1]
-      ) as WeeklyCalibrationData['primaryWeeklyTheme'];
+      result.primaryWeeklyTheme = coerceSkill(cleanFieldValue(themeMatch[1]));
       continue;
     }
 
@@ -531,9 +575,9 @@ export function parseWeeklyCalibrationFromMarkdown(
             /^\*\*Skill:\*\*\s*([\s\S]*?)<br\s*\/?>\*\*Goal:\*\*\s*([\s\S]*)$/i
           );
           if (skillGoalMatch) {
-            entry.targetSkill = cleanFieldValue(
-              unescapeTableCell(skillGoalMatch[1])
-            ) as WeeklyTierEntry['targetSkill'];
+            entry.targetSkill = coerceSkill(
+              cleanFieldValue(unescapeTableCell(skillGoalMatch[1]))
+            );
             entry.desiredGoal = cleanFieldValue(unescapeTableCell(skillGoalMatch[2]));
           }
 
@@ -592,7 +636,57 @@ export function parseWeeklyCalibrationFromMarkdown(
       continue;
     }
 
-    // Part C: Weekly Script "Redo"
+    // Part B Addendum: Connection, Warmth & Safety Audit
+    const easiestPositiveMatch = line.match(
+      /^\s*1\.\s+\*\*Easiest Positive Interactions This Week:\*\*\s*(.*)$/
+    );
+    if (easiestPositiveMatch) {
+      setSimpleField(
+        (v) => {
+          result.connectionAudit.easiestPositiveInteractions = v;
+        },
+        () => result.connectionAudit.easiestPositiveInteractions,
+        easiestPositiveMatch[1]
+      );
+      continue;
+    }
+
+    const anxietyRealityMatch = line.match(
+      /^\s*2\.\s+\*\*Anxiety vs\. Reality Check:\*\*\s*(.*)$/
+    );
+    if (anxietyRealityMatch) {
+      setSimpleField(
+        (v) => {
+          result.connectionAudit.anxietyVsRealityCheck = v;
+        },
+        () => result.connectionAudit.anxietyVsRealityCheck,
+        anxietyRealityMatch[1]
+      );
+      continue;
+    }
+
+    const boundaryCueMatch = line.match(
+      /^\s*3\.\s+\*\*Boundary & Cue Calibration Review:\*\*\s*(.*)$/
+    );
+    if (boundaryCueMatch) {
+      setSimpleField(
+        (v) => {
+          result.connectionAudit.boundaryCueCalibration = v;
+        },
+        () => result.connectionAudit.boundaryCueCalibration,
+        boundaryCueMatch[1]
+      );
+      continue;
+    }
+
+    // Part C: Weekly Script "Redo" (Mode + Conflict + Connection Rehearsal)
+    const modeMatch = line.match(/^\s*-\s+\*\*Mode:\*\*\s*(.*)$/);
+    if (modeMatch) {
+      commitActiveField();
+      result.redo.mode = /connection/i.test(modeMatch[1]) ? 'connection' : 'conflict';
+      continue;
+    }
+
     const contextMatch = line.match(/^\s*-\s+\*\*Context:\*\*\s*(.*)$/);
     if (contextMatch) {
       setSimpleField(
@@ -666,6 +760,77 @@ export function parseWeeklyCalibrationFromMarkdown(
         },
         () => result.redo.request,
         reqMatch[1]
+      );
+      continue;
+    }
+
+    // Connection / Flirting Rehearsal fields
+    const connectionSituationMatch = line.match(
+      /^\s*-\s+\*\*Situation \/ Context:\*\*\s*(.*)$/
+    );
+    if (connectionSituationMatch) {
+      setSimpleField(
+        (v) => {
+          result.redo.connectionSituation = v;
+        },
+        () => result.redo.connectionSituation,
+        connectionSituationMatch[1]
+      );
+      continue;
+    }
+
+    const whatHeldBackMatch = line.match(
+      /^\s*-\s+\*\*What Actually Happened \(or What Held Me Back\):\*\*\s*(.*)$/
+    );
+    if (whatHeldBackMatch) {
+      setSimpleField(
+        (v) => {
+          result.redo.whatHeldMeBack = v;
+        },
+        () => result.redo.whatHeldMeBack,
+        whatHeldBackMatch[1]
+      );
+      continue;
+    }
+
+    const obsAppreciationMatch = line.match(
+      /^\s*-\s+\*\*Observation-Based Opener or Appreciation:\*\*\s*(.*)$/
+    );
+    if (obsAppreciationMatch) {
+      setSimpleField(
+        (v) => {
+          result.redo.observationAppreciation = v;
+        },
+        () => result.redo.observationAppreciation,
+        obsAppreciationMatch[1]
+      );
+      continue;
+    }
+
+    const playfulFollowUpMatch = line.match(
+      /^\s*-\s+\*\*Playful Banter \/ Curious Follow-Up:\*\*\s*(.*)$/
+    );
+    if (playfulFollowUpMatch) {
+      setSimpleField(
+        (v) => {
+          result.redo.playfulFollowUp = v;
+        },
+        () => result.redo.playfulFollowUp,
+        playfulFollowUpMatch[1]
+      );
+      continue;
+    }
+
+    const cleanExitMatch = line.match(
+      /^\s*-\s+\*\*Clean, Open Exit \(If Yellow\/Red Cue\):\*\*\s*(.*)$/
+    );
+    if (cleanExitMatch) {
+      setSimpleField(
+        (v) => {
+          result.redo.cleanOpenExit = v;
+        },
+        () => result.redo.cleanOpenExit,
+        cleanExitMatch[1]
       );
       continue;
     }

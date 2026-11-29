@@ -1,4 +1,8 @@
-import type { DailyLogData, WeeklyCalibrationData } from './workbook-types';
+import type {
+  DailyLogData,
+  ReciprocityCue,
+  WeeklyCalibrationData,
+} from './workbook-types';
 
 function fieldOrBlank(value: string, placeholder = '_Not entered_'): string {
   const trimmed = value.trim();
@@ -9,9 +13,27 @@ function escapeTableCell(value: string): string {
   return value.trim().replace(/\|/g, '\\|').replace(/\r?\n/g, '<br />');
 }
 
+export function formatReciprocityCueLabel(cue: ReciprocityCue): string {
+  switch (cue) {
+    case 'N/A':
+      return 'N/A';
+    case 'Green':
+      return 'Green — Engaged';
+    case 'Yellow':
+      return 'Yellow — Neutral/Polite';
+    case 'Red':
+      return 'Red — Boundary/Exit';
+    default:
+      return '_Not entered_';
+  }
+}
+
 export function formatDailyLogToMarkdown(data: DailyLogData): string {
   const dateLabel = data.date.trim() || 'YYYY-MM-DD';
-  const energyText = data.overallEnergy.trim() ? `${data.overallEnergy.trim()} / 10` : '_Not entered_';
+  const energyText = data.overallEnergy.trim()
+    ? `${data.overallEnergy.trim()} / 10`
+    : '_Not entered_';
+
   const lines: string[] = [
     `# Daily Practice & Progressive Tier Log — ${dateLabel}`,
     '',
@@ -37,6 +59,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
     `   - [${data.boundaries.digitalTexting ? 'x' : ' '}] **Digital / Texting Boundary:** Keep texts strictly logistical and warm; move any sensitive or nuanced topics to voice/in-person.`,
     `   - [${data.boundaries.pacingBandwidth ? 'x' : ' '}] **Pacing / Bandwidth Boundary:** Protect meal breaks, exercise, and solo wind-down time without overcommitting.`,
     `   - [${data.boundaries.relationalSpaceChecked ? 'x' : ' '}] **Relational / Space Boundary:** ${fieldOrBlank(data.boundaries.relationalSpaceNote)}`,
+    `   - [${data.boundaries.openExitZeroObligation ? 'x' : ' '}] **Open-Exit / Zero-Obligation Boundary:** Offer warmth and curiosity without expecting a specific response; honor Yellow/Red cues immediately.`,
     '',
     '## Part B: Daily Progressive Practice Across All Four Tiers',
     '',
@@ -63,7 +86,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
       entry: data.tiers.tier3,
     },
     {
-      heading: '### Tier 4: High-Stakes / Friction (Feedback, Disagreement, or Emotional Activation)',
+      heading: '### Tier 4: High-Stakes (Friction OR Romantic Interest)',
       opportunityLabel: 'Planned or Unplanned Opportunity',
       entry: data.tiers.tier4,
     },
@@ -77,6 +100,8 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
       `- **Target Micro-Skill:** ${fieldOrBlank(tier.entry.targetMicroSkill)}`,
       `- **Desired Outcome / Goal:** ${fieldOrBlank(tier.entry.desiredOutcome)}`,
       `- **Post-Interaction Reflection & Outcome Evaluation:** ${fieldOrBlank(tier.entry.postReflection)}`,
+      `- **Cue Read (Reciprocity Calibration):** ${formatReciprocityCueLabel(tier.entry.cueRead)}`,
+      `- **Safety & Exit Check:** ${fieldOrBlank(tier.entry.safetyExitCheck)}`,
       ''
     );
   }
@@ -90,6 +115,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
     `- **4. Physical Sensations (Where did I feel it in my body?):** ${fieldOrBlank(data.eveningDebrief.physicalSensations)}`,
     `- **5. My Behavior & Constructive Alternative (How did I respond, and what unmet need was I trying to meet?):** ${fieldOrBlank(data.eveningDebrief.behaviorAndAlternative)}`,
     `- **One Quiet Win From Today:** ${fieldOrBlank(data.eveningDebrief.quietWin)}`,
+    `- **One Positive Connection Win:** ${fieldOrBlank(data.eveningDebrief.positiveConnectionWin)}`,
     ''
   );
 
@@ -111,6 +137,11 @@ export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): 
     return `| ${label} | ${plan} | ${skillGoal} | **Outcome Achieved?** ${outcome}<br />**Reflection:** ${reflection} |`;
   });
 
+  const modeLabel =
+    data.redo.mode === 'connection'
+      ? 'Connection / Flirting Rehearsal'
+      : 'Conflict Redo (NVC)';
+
   const lines: string[] = [
     `# Weekly Practice & Calibration — Week Of ${weekLabel}`,
     '',
@@ -131,7 +162,17 @@ export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): 
     `2. **Somatic & Bandwidth Correlation:** ${fieldOrBlank(data.audit.somaticBandwidthCorrelation)}`,
     `3. **Unspoken Discomforts Check:** ${fieldOrBlank(data.audit.unspokenDiscomforts)}`,
     '',
+    '### Connection, Warmth & Safety Audit',
+    '',
+    `1. **Easiest Positive Interactions This Week:** ${fieldOrBlank(data.connectionAudit.easiestPositiveInteractions)}`,
+    `2. **Anxiety vs. Reality Check:** ${fieldOrBlank(data.connectionAudit.anxietyVsRealityCheck)}`,
+    `3. **Boundary & Cue Calibration Review:** ${fieldOrBlank(data.connectionAudit.boundaryCueCalibration)}`,
+    '',
     '## Part C: The Weekly Script "Redo"',
+    '',
+    `- **Mode:** ${modeLabel}`,
+    '',
+    '### Conflict Redo (NVC)',
     '',
     `- **Context:** ${fieldOrBlank(data.redo.context)}`,
     `- **What I Actually Said or Did:** ${fieldOrBlank(data.redo.actualResponse)}`,
@@ -140,6 +181,14 @@ export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): 
     `  - **2. Feeling** *(I felt...)*: ${fieldOrBlank(data.redo.feeling)}`,
     `  - **3. Need** *(because I value/need...)*: ${fieldOrBlank(data.redo.need)}`,
     `  - **4. Request** *(Would you be willing to...?)*: ${fieldOrBlank(data.redo.request)}`,
+    '',
+    '### Connection / Flirting Rehearsal',
+    '',
+    `- **Situation / Context:** ${fieldOrBlank(data.redo.connectionSituation)}`,
+    `- **What Actually Happened (or What Held Me Back):** ${fieldOrBlank(data.redo.whatHeldMeBack)}`,
+    `- **Observation-Based Opener or Appreciation:** ${fieldOrBlank(data.redo.observationAppreciation)}`,
+    `- **Playful Banter / Curious Follow-Up:** ${fieldOrBlank(data.redo.playfulFollowUp)}`,
+    `- **Clean, Open Exit (If Yellow/Red Cue):** ${fieldOrBlank(data.redo.cleanOpenExit)}`,
     '',
     '## Part D: Weekly Evaluation Without Shame',
     '',
@@ -171,30 +220,42 @@ export function calculateDailyProgress(data: DailyLogData): {
     data.primaryMicroSkillFocus,
     data.specificTargetInteraction,
     data.tiers.tier1.plannedOpportunity,
-    data.tiers.tier1.postReflection,
     data.tiers.tier2.plannedOpportunity,
-    data.tiers.tier2.postReflection,
     data.tiers.tier3.plannedOpportunity,
-    data.tiers.tier3.postReflection,
     data.tiers.tier4.plannedOpportunity,
-    data.tiers.tier4.postReflection,
     data.eveningDebrief.trigger,
     data.eveningDebrief.thoughts,
     data.eveningDebrief.emotions,
     data.eveningDebrief.physicalSensations,
     data.eveningDebrief.behaviorAndAlternative,
     data.eveningDebrief.quietWin,
+    data.eveningDebrief.positiveConnectionWin,
   ];
   const completedStrings = stringFields.filter((v) => v.trim().length > 0).length;
+
+  const tierEntries = [
+    data.tiers.tier1,
+    data.tiers.tier2,
+    data.tiers.tier3,
+    data.tiers.tier4,
+  ];
+  const completedTierReflections = tierEntries.filter(
+    (t) =>
+      t.postReflection.trim().length > 0 ||
+      (t.cueRead !== '' && t.cueRead !== 'N/A') ||
+      t.safetyExitCheck.trim().length > 0
+  ).length;
+
   const anyBoundary =
     data.boundaries.digitalTexting ||
     data.boundaries.pacingBandwidth ||
     data.boundaries.relationalSpaceChecked ||
-    data.boundaries.relationalSpaceNote.trim().length > 0;
+    data.boundaries.relationalSpaceNote.trim().length > 0 ||
+    data.boundaries.openExitZeroObligation;
 
   return {
-    completedFields: completedStrings + (anyBoundary ? 1 : 0),
-    totalFields: stringFields.length + 1,
+    completedFields: completedStrings + completedTierReflections + (anyBoundary ? 1 : 0),
+    totalFields: stringFields.length + tierEntries.length + 1,
   };
 }
 
@@ -202,6 +263,24 @@ export function calculateWeeklyProgress(data: WeeklyCalibrationData): {
   completedFields: number;
   totalFields: number;
 } {
+  const redoFields =
+    data.redo.mode === 'connection'
+      ? [
+          data.redo.connectionSituation,
+          data.redo.whatHeldMeBack,
+          data.redo.observationAppreciation,
+          data.redo.playfulFollowUp,
+          data.redo.cleanOpenExit,
+        ]
+      : [
+          data.redo.context,
+          data.redo.actualResponse,
+          data.redo.observation,
+          data.redo.feeling,
+          data.redo.need,
+          data.redo.request,
+        ];
+
   const stringFields = [
     data.primaryWeeklyTheme,
     data.tiers.tier1.plannedOpportunities,
@@ -215,18 +294,17 @@ export function calculateWeeklyProgress(data: WeeklyCalibrationData): {
     data.audit.recurringTriggers,
     data.audit.somaticBandwidthCorrelation,
     data.audit.unspokenDiscomforts,
-    data.redo.context,
-    data.redo.actualResponse,
-    data.redo.observation,
-    data.redo.feeling,
-    data.redo.need,
-    data.redo.request,
+    data.connectionAudit.easiestPositiveInteractions,
+    data.connectionAudit.anxietyVsRealityCheck,
+    data.connectionAudit.boundaryCueCalibration,
+    ...redoFields,
     data.evaluation.steadinessMoment1,
     data.evaluation.steadinessMoment2,
     data.evaluation.steadinessMoment3,
     data.evaluation.concreteAdjustment,
     data.evaluation.selfEmpathyStatement,
   ];
+
   return {
     completedFields: stringFields.filter((v) => v.trim().length > 0).length,
     totalFields: stringFields.length,

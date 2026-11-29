@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ArrowRight, CheckCircle2, Printer } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Printer, ShieldCheck, Clock } from 'lucide-react';
 import {
   WORKBOOK_INTRO,
   CORE_MICRO_SKILLS,
+  SAFETY_RECIPROCITY_GUIDE,
   PRACTICE_TIERS,
   FEELINGS_AND_NEEDS_ADDENDUM,
 } from '@/lib/workbook-data';
@@ -14,10 +15,13 @@ interface ReferenceSheetViewProps {
   onNavigateView: (view: WorkbookView) => void;
 }
 
+type SkillPillarFilter = 'all' | 'conflict' | 'connection';
+
 export default function ReferenceSheetView({
   onNavigateView,
 }: ReferenceSheetViewProps) {
-  const [selectedSkillFilter, setSelectedSkillFilter] = useState<string>('all');
+  const [selectedSkillFilter, setSelectedSkillFilter] =
+    useState<SkillPillarFilter>('all');
 
   const handlePrintPdf = () => {
     window.print();
@@ -33,7 +37,7 @@ export default function ReferenceSheetView({
             <span aria-hidden="true">·</span>
             <span>Core Reference Guide</span>
             <span aria-hidden="true">·</span>
-            <span>Micro-Skills, Tiers &amp; Feelings/Needs Vocabulary</span>
+            <span>8 Micro-Skills, Safety &amp; Vocabulary</span>
           </div>
 
           <button
@@ -58,8 +62,25 @@ export default function ReferenceSheetView({
           rather than trying to force new habits in the middle of a high-stress
           moment. <em>Just as you would prepare and run mock scenarios before an
           important field test</em>, this workbook gives you a structured system
-          to train your nervous system and communication habits every day.
+          to train both{' '}
+          <strong className="font-semibold text-[#1E3A5F]">
+            steadiness under conflict (Pillar 1)
+          </strong>{' '}
+          and{' '}
+          <strong className="font-semibold text-[#1D5C59]">
+            warm, safe connection (Pillar 2)
+          </strong>
+          .
         </p>
+
+        <div className="rounded-lg border border-[#D3E5E3] bg-[#F4F8F7] p-4 max-w-3xl">
+          <p className="text-xs font-bold text-[#134E4A] mb-1">
+            Pillar 2 Core Philosophy: Safe Flirting &amp; Connection
+          </p>
+          <p className="text-sm leading-relaxed text-[#1E293B]">
+            {WORKBOOK_INTRO.pillar2Philosophy}
+          </p>
+        </div>
 
         {/* Quick Section Anchor Bar */}
         <nav
@@ -71,19 +92,25 @@ export default function ReferenceSheetView({
             href="#core-micro-skills"
             className="text-[#1D5C59] hover:underline underline-offset-4 whitespace-nowrap"
           >
-            01. Four Core Micro-Skills
+            01. Eight Core Micro-Skills
+          </a>
+          <a
+            href="#safety-reciprocity"
+            className="text-[#134E4A] hover:underline underline-offset-4 whitespace-nowrap"
+          >
+            02. Safety &amp; Reciprocity Guide
           </a>
           <a
             href="#progressive-tiers"
             className="text-[#1E3A5F] hover:underline underline-offset-4 whitespace-nowrap"
           >
-            02. Progressive Practice Tiers
+            03. Progressive Practice Tiers
           </a>
           <a
             href="#feelings-and-needs"
             className="text-[#1D5C59] hover:underline underline-offset-4 whitespace-nowrap"
           >
-            03. Feelings &amp; Needs Vocabulary
+            04. Feelings &amp; Needs Vocabulary
           </a>
         </nav>
 
@@ -126,7 +153,7 @@ export default function ReferenceSheetView({
         </div>
       </header>
 
-      {/* Skill Filter Controls & 4 Core Micro-Skills */}
+      {/* Skill Filter Controls & 8 Core Micro-Skills */}
       <section
         id="core-micro-skills"
         aria-label="Micro-skill navigation"
@@ -135,18 +162,18 @@ export default function ReferenceSheetView({
         <div className="space-y-4">
           <div>
             <h3 className="text-xl font-bold text-[#0F172A]">
-              The Four Core Micro-Skills
+              The Eight Core Micro-Skills
             </h3>
             <p className="text-sm text-[#475569] mt-0.5">
-              Compare <strong className="font-semibold text-[#9A3412]">reactive habits</strong>{' '}
-              with <strong className="font-semibold text-[#1D5C59]">constructive phrasing</strong>{' '}
-              and real-time application steps.
+              Compare <strong className="font-semibold text-[#9A3412]">reactive or pressured habits</strong>{' '}
+              with <strong className="font-semibold text-[#1D5C59]">grounded, constructive phrasing</strong>{' '}
+              across Conflict (Skills 1–4) and Connection (Skills 5–8).
             </p>
           </div>
 
           <div
             role="group"
-            aria-label="Filter micro-skills"
+            aria-label="Filter micro-skills by pillar"
             className="no-print inline-flex max-w-full overflow-x-auto items-center gap-1 p-1 rounded-lg bg-[#E2E8F0]"
           >
             <button
@@ -158,22 +185,30 @@ export default function ReferenceSheetView({
                   : 'text-[#475569] hover:text-[#0F172A]'
               }`}
             >
-              All Skills
+              All Skills (8)
             </button>
-            {CORE_MICRO_SKILLS.map((skill) => (
-              <button
-                key={skill.id}
-                type="button"
-                onClick={() => setSelectedSkillFilter(skill.id)}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  selectedSkillFilter === skill.id
-                    ? 'bg-white text-[#0F172A] shadow-xs'
-                    : 'text-[#475569] hover:text-[#0F172A]'
-                }`}
-              >
-                {skill.number}. {skill.name.split(' ')[0]}
-              </button>
-            ))}
+            <button
+              type="button"
+              onClick={() => setSelectedSkillFilter('conflict')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                selectedSkillFilter === 'conflict'
+                  ? 'bg-white text-[#1E3A5F] shadow-xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              Pillar 1: Conflict (4)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedSkillFilter('connection')}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                selectedSkillFilter === 'connection'
+                  ? 'bg-white text-[#134E4A] shadow-xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
+              }`}
+            >
+              Pillar 2: Connection &amp; Safe Flirting (4)
+            </button>
           </div>
         </div>
 
@@ -181,7 +216,13 @@ export default function ReferenceSheetView({
         <div className="space-y-8">
           {CORE_MICRO_SKILLS.map((skill) => {
             const isHiddenOnScreen =
-              selectedSkillFilter !== 'all' && selectedSkillFilter !== skill.id;
+              selectedSkillFilter !== 'all' &&
+              selectedSkillFilter !== skill.pillar;
+            const pillarLabel =
+              skill.pillar === 'conflict'
+                ? 'Pillar 1: Conflict'
+                : 'Pillar 2: Connection & Safe Flirting';
+
             return (
               <article
                 key={skill.id}
@@ -191,10 +232,20 @@ export default function ReferenceSheetView({
                 }`}
               >
                 <div className="space-y-2.5 border-b border-[#E2E8F0] pb-5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#1D5C59]">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#1D5C59]">
                     <span className="font-mono">Skill {skill.number}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#1E3A5F]">{skill.subtitle}</span>
+                    <span
+                      className={
+                        skill.pillar === 'conflict'
+                          ? 'text-[#1E3A5F]'
+                          : 'text-[#134E4A]'
+                      }
+                    >
+                      {pillarLabel}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="text-[#475569]">{skill.subtitle}</span>
                   </div>
                   <h4 className="text-xl font-bold text-[#0F172A]">
                     {skill.fullHeading}
@@ -277,7 +328,130 @@ export default function ReferenceSheetView({
         </div>
       </section>
 
-      {/* Four Progressive Practice Tiers */}
+      {/* Safety & Reciprocity Calibration Guide */}
+      <section
+        id="safety-reciprocity"
+        aria-label="Safety and Reciprocity Calibration Guide"
+        className="print-section space-y-5"
+      >
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#134E4A]">
+            <ShieldCheck className="h-4 w-4 text-[#1D5C59]" />
+            <span>Pillar 2 Calibration</span>
+          </div>
+          <h3 className="text-xl font-bold text-[#0F172A]">
+            {SAFETY_RECIPROCITY_GUIDE.heading}
+          </h3>
+          <p className="text-sm text-[#475569]">
+            {SAFETY_RECIPROCITY_GUIDE.intro}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#CBD5E1] bg-white overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="bg-[#EFF4FA] border-b border-[#CBD5E1]">
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F] whitespace-nowrap">
+                    Cue Level
+                  </th>
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F]">
+                    What You Observe
+                  </th>
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F]">
+                    What It Means
+                  </th>
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F]">
+                    Your Calibrated Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {SAFETY_RECIPROCITY_GUIDE.cues.map((cue) => {
+                  const rowTone =
+                    cue.level === 'Green'
+                      ? {
+                          badgeBg: 'bg-[#F1F8F7]',
+                          badgeBorder: 'border-[#D3E5E3]',
+                          labelText: 'text-[#134E4A]',
+                          actionText: 'text-[#134E4A]',
+                        }
+                      : cue.level === 'Yellow'
+                        ? {
+                            badgeBg: 'bg-[#FEF9EC]',
+                            badgeBorder: 'border-[#F3DFB1]',
+                            labelText: 'text-[#92400E]',
+                            actionText: 'text-[#78350F]',
+                          }
+                        : {
+                            badgeBg: 'bg-[#FEF2F2]',
+                            badgeBorder: 'border-[#F1C7CD]',
+                            labelText: 'text-[#9F1239]',
+                            actionText: 'text-[#881337]',
+                          };
+
+                  return (
+                    <tr key={cue.level} className="align-top">
+                      <td
+                        className={`py-4 px-4 whitespace-nowrap border-r border-[#E2E8F0] ${rowTone.badgeBg}`}
+                      >
+                        <p className={`text-sm font-bold ${rowTone.labelText}`}>
+                          {cue.level}
+                        </p>
+                        <p className="text-xs font-medium text-[#475569]">
+                          {cue.subtitle}
+                        </p>
+                      </td>
+                      <td className="py-4 px-4 text-xs leading-relaxed text-[#1E293B]">
+                        {cue.signals}
+                      </td>
+                      <td className="py-4 px-4 text-xs leading-relaxed text-[#334155]">
+                        {cue.meaning}
+                      </td>
+                      <td
+                        className={`py-4 px-4 text-xs font-medium leading-relaxed ${rowTone.badgeBg} ${rowTone.actionText}`}
+                      >
+                        {cue.action}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* 30-Second Pre-Interaction Mindfulness Check-In */}
+        <div className="rounded-xl border border-[#C7D7EA] bg-[#EFF4FA] p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-bold text-[#1E3A5F]">
+              {SAFETY_RECIPROCITY_GUIDE.mindfulnessCheck.title}
+            </h4>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D5C59] font-mono">
+              <Clock className="h-3.5 w-3.5" />
+              <span>{SAFETY_RECIPROCITY_GUIDE.mindfulnessCheck.duration}</span>
+            </span>
+          </div>
+          <p className="text-xs text-[#334155]">
+            {SAFETY_RECIPROCITY_GUIDE.mindfulnessCheck.lead}
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {SAFETY_RECIPROCITY_GUIDE.mindfulnessCheck.steps.map((step) => (
+              <div
+                key={step.label}
+                className="rounded-lg border border-[#C7D7EA] bg-white p-3.5 space-y-1"
+              >
+                <p className="text-xs font-bold text-[#1E3A5F]">{step.label}</p>
+                <p className="text-xs leading-relaxed text-[#1E293B]">
+                  {step.detail}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Four Progressive Practice Tiers (Dual Focus) */}
       <section
         id="progressive-tiers"
         aria-label="Four Progressive Practice Tiers"
@@ -290,7 +464,11 @@ export default function ReferenceSheetView({
           <p className="text-sm text-[#475569] mt-0.5">
             Build nervous system capacity gradually from{' '}
             <strong className="font-semibold text-[#1E3A5F]">solo rehearsal</strong>{' '}
-            to <strong className="font-semibold text-[#1D5C59]">high-stakes friction</strong>.
+            to{' '}
+            <strong className="font-semibold text-[#1D5C59]">
+              high-stakes conflict or romantic interest
+            </strong>
+            .
           </p>
         </div>
 
@@ -299,28 +477,34 @@ export default function ReferenceSheetView({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#EFF4FA] border-b border-[#CBD5E1]">
-                  <th className="py-3.5 px-5 text-xs font-bold text-[#1E3A5F] whitespace-nowrap">
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F] whitespace-nowrap">
                     Tier
                   </th>
-                  <th className="py-3.5 px-5 text-xs font-bold text-[#1E3A5F] whitespace-nowrap">
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F] whitespace-nowrap">
                     Environment
                   </th>
-                  <th className="py-3.5 px-5 text-xs font-bold text-[#1E3A5F]">
-                    Description &amp; Purpose
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#1E3A5F]">
+                    Pillar 1 Focus (Conflict)
+                  </th>
+                  <th className="py-3.5 px-4 text-xs font-bold text-[#134E4A]">
+                    Pillar 2 Focus (Connection &amp; Safe Flirting)
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#E2E8F0]">
                 {PRACTICE_TIERS.map((tier) => (
                   <tr key={tier.id} className="align-top">
-                    <td className="py-4 px-5 text-sm font-bold text-[#0F172A] whitespace-nowrap">
+                    <td className="py-4 px-4 text-sm font-bold text-[#0F172A] whitespace-nowrap">
                       {tier.tierLabel}
                     </td>
-                    <td className="py-4 px-5 text-sm font-semibold text-[#1D5C59] whitespace-nowrap">
+                    <td className="py-4 px-4 text-xs font-semibold text-[#1D5C59] whitespace-nowrap">
                       {tier.environment}
                     </td>
-                    <td className="py-4 px-5 text-sm leading-relaxed text-[#334155]">
-                      {tier.description}
+                    <td className="py-4 px-4 text-xs leading-relaxed text-[#334155]">
+                      {tier.pillar1Focus}
+                    </td>
+                    <td className="py-4 px-4 text-xs leading-relaxed text-[#0F172A] bg-[#F7FBFA]">
+                      {tier.pillar2Focus}
                     </td>
                   </tr>
                 ))}

@@ -16,8 +16,13 @@ import type {
   DailyLogData,
   DailyTierEntry,
   MicroSkillName,
+  ReciprocityCue,
 } from '@/lib/workbook-types';
-import { CORE_MICRO_SKILLS, PRACTICE_TIERS } from '@/lib/workbook-data';
+import {
+  PILLAR_1_SKILLS,
+  PILLAR_2_SKILLS,
+  PRACTICE_TIERS,
+} from '@/lib/workbook-data';
 import {
   calculateDailyProgress,
   downloadMarkdownFile,
@@ -38,7 +43,36 @@ interface DailyPracticeFormProps {
   onDismissImportFeedback: () => void;
 }
 
-const MICRO_SKILL_OPTIONS: MicroSkillName[] = CORE_MICRO_SKILLS.map((s) => s.name);
+const RECIPROCITY_CUE_OPTIONS: Array<{
+  value: ReciprocityCue;
+  label: string;
+}> = [
+  { value: 'N/A', label: 'N/A' },
+  { value: 'Green', label: 'Green — Engaged' },
+  { value: 'Yellow', label: 'Yellow — Neutral/Polite' },
+  { value: 'Red', label: 'Red — Boundary/Exit' },
+];
+
+function renderSkillOptgroups() {
+  return (
+    <>
+      <optgroup label="Pillar 1: Steadiness & Conflict">
+        {PILLAR_1_SKILLS.map((skill) => (
+          <option key={skill.id} value={skill.name}>
+            {skill.name}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Pillar 2: Connection & Safe Flirting">
+        {PILLAR_2_SKILLS.map((skill) => (
+          <option key={skill.id} value={skill.name}>
+            {skill.name}
+          </option>
+        ))}
+      </optgroup>
+    </>
+  );
+}
 
 const ENERGY_OPTIONS = [
   { value: '1', label: '1 — Depleted' },
@@ -558,11 +592,7 @@ export default function DailyPracticeForm({
               className={inputBaseClass}
             >
               <option value="">Select a primary micro-skill focus...</option>
-              {MICRO_SKILL_OPTIONS.map((skill) => (
-                <option key={skill} value={skill}>
-                  {skill}
-                </option>
-              ))}
+              {renderSkillOptgroups()}
             </select>
           </div>
 
@@ -702,6 +732,34 @@ export default function DailyPracticeForm({
                   </div>
                 </div>
               </div>
+
+              <label
+                htmlFor="boundary-open-exit"
+                className="flex items-start gap-3 rounded-lg border border-[#D3E5E3] bg-[#F4F9F8] p-3.5 cursor-pointer hover:border-[#99D5CF] transition-colors"
+              >
+                <input
+                  id="boundary-open-exit"
+                  type="checkbox"
+                  checked={data.boundaries.openExitZeroObligation}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      boundaries: {
+                        ...prev.boundaries,
+                        openExitZeroObligation: e.target.checked,
+                      },
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                />
+                <span className="text-sm leading-relaxed text-[#1E293B]">
+                  <strong className="font-semibold text-[#134E4A]">
+                    Open-Exit / Zero-Obligation Boundary:{' '}
+                  </strong>
+                  Offer warmth and curiosity without expecting a specific response;{' '}
+                  <em>honor Yellow/Red cues immediately.</em>
+                </span>
+              </label>
             </div>
           </fieldset>
         </section>
@@ -778,11 +836,7 @@ export default function DailyPracticeForm({
                         className={inputBaseClass}
                       >
                         <option value="">Select a primary micro-skill focus...</option>
-                        {MICRO_SKILL_OPTIONS.map((skill) => (
-                          <option key={skill} value={skill}>
-                            {skill}
-                          </option>
-                        ))}
+                        {renderSkillOptgroups()}
                       </select>
                     </div>
 
@@ -827,6 +881,56 @@ export default function DailyPracticeForm({
                       />
                       <div className="hidden print:block print-field-value text-sm">
                         {tierEntry.postReflection || ' '}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor={`daily-${tier.id}-cue`}
+                        className="block text-xs font-bold text-[#134E4A]"
+                      >
+                        Cue Read (Reciprocity Calibration)
+                      </label>
+                      <select
+                        id={`daily-${tier.id}-cue`}
+                        value={tierEntry.cueRead}
+                        onChange={(e) =>
+                          updateTierField(
+                            tier.id,
+                            'cueRead',
+                            e.target.value as ReciprocityCue
+                          )
+                        }
+                        className={inputBaseClass}
+                      >
+                        <option value="">Select cue (optional)...</option>
+                        {RECIPROCITY_CUE_OPTIONS.map((opt) => (
+                          <option key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor={`daily-${tier.id}-safety-exit`}
+                        className="block text-xs font-bold text-[#134E4A]"
+                      >
+                        Safety &amp; Exit Check
+                      </label>
+                      <textarea
+                        id={`daily-${tier.id}-safety-exit`}
+                        rows={2}
+                        value={tierEntry.safetyExitCheck}
+                        onChange={(e) =>
+                          updateTierField(tier.id, 'safetyExitCheck', e.target.value)
+                        }
+                        placeholder="Did I keep pacing unhurried, avoid over-explaining, and leave an easy exit?"
+                        className={resizableTextareaClass}
+                      />
+                      <div className="hidden print:block print-field-value text-sm">
+                        {tierEntry.safetyExitCheck || ' '}
                       </div>
                     </div>
                   </div>
@@ -1001,31 +1105,61 @@ export default function DailyPracticeForm({
               </div>
             </div>
 
-            <div className="pt-3 border-t border-[#E2E8F0] space-y-1.5 rounded-lg bg-[#F1F8F7] p-4 border border-[#D3E5E3]">
-              <label
-                htmlFor="debrief-quiet-win"
-                className="block text-xs font-bold text-[#134E4A]"
-              >
-                One Quiet Win From Today
-              </label>
-              <textarea
-                id="debrief-quiet-win"
-                rows={2}
-                value={data.eveningDebrief.quietWin}
-                onChange={(e) =>
-                  onChange((prev) => ({
-                    ...prev,
-                    eveningDebrief: {
-                      ...prev.eveningDebrief,
-                      quietWin: e.target.value,
-                    },
-                  }))
-                }
-                placeholder="Acknowledge one moment you showed steadiness, restraint, or self-care"
-                className={resizableTextareaClass}
-              />
-              <div className="hidden print:block print-field-value text-sm">
-                {data.eveningDebrief.quietWin || ' '}
+            <div className="pt-3 border-t border-[#E2E8F0] grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5 rounded-lg bg-[#F1F8F7] p-4 border border-[#D3E5E3]">
+                <label
+                  htmlFor="debrief-quiet-win"
+                  className="block text-xs font-bold text-[#134E4A]"
+                >
+                  One Quiet Win From Today
+                </label>
+                <textarea
+                  id="debrief-quiet-win"
+                  rows={2}
+                  value={data.eveningDebrief.quietWin}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      eveningDebrief: {
+                        ...prev.eveningDebrief,
+                        quietWin: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="Acknowledge one moment you showed steadiness, restraint, or self-care"
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.eveningDebrief.quietWin || ' '}
+                </div>
+              </div>
+
+              <div className="space-y-1.5 rounded-lg bg-[#EFF4FA] p-4 border border-[#C7D7EA]">
+                <label
+                  htmlFor="debrief-connection-win"
+                  className="block text-xs font-bold text-[#1E3A5F]"
+                >
+                  One Positive Connection Win
+                </label>
+                <textarea
+                  id="debrief-connection-win"
+                  rows={2}
+                  value={data.eveningDebrief.positiveConnectionWin}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      eveningDebrief: {
+                        ...prev.eveningDebrief,
+                        positiveConnectionWin: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="Acknowledge one moment of warm presence, curiosity, grounded humor, or respecting a cue cleanly"
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.eveningDebrief.positiveConnectionWin || ' '}
+                </div>
               </div>
             </div>
           </div>

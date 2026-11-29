@@ -22,7 +22,7 @@ const NAV_ITEMS: Array<{
   {
     id: 'reference',
     label: 'Reference Sheet',
-    subtitle: '4 Micro-Skills & Tiers',
+    subtitle: '8 Micro-Skills, Safety & Tiers',
     icon: BookOpen,
   },
   {

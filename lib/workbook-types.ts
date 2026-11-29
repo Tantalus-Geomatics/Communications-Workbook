@@ -4,13 +4,23 @@ export type MicroSkillName =
   | 'Somatic & Tone Catching'
   | 'Observation Without Evaluation'
   | 'Empathy Before Education'
-  | 'Early Vulnerable Expression';
+  | 'Early Vulnerable Expression'
+  | 'Warm Presence & Genuine Curiosity'
+  | 'Observation-Based Appreciation'
+  | 'Playful Banter With an Open Exit'
+  | 'Grounded Confidence';
+
+export type ReciprocityCue = '' | 'N/A' | 'Green' | 'Yellow' | 'Red';
+
+export type RedoMode = 'conflict' | 'connection';
 
 export interface DailyTierEntry {
   plannedOpportunity: string;
   targetMicroSkill: MicroSkillName | '';
   desiredOutcome: string;
   postReflection: string;
+  cueRead: ReciprocityCue;
+  safetyExitCheck: string;
 }
 
 export interface DailyLogData {
@@ -30,6 +40,7 @@ export interface DailyLogData {
     pacingBandwidth: boolean;
     relationalSpaceChecked: boolean;
     relationalSpaceNote: string;
+    openExitZeroObligation: boolean;
   };
   tiers: {
     tier1: DailyTierEntry;
@@ -44,6 +55,7 @@ export interface DailyLogData {
     physicalSensations: string;
     behaviorAndAlternative: string;
     quietWin: string;
+    positiveConnectionWin: string;
   };
 }
 
@@ -71,13 +83,24 @@ export interface WeeklyCalibrationData {
     somaticBandwidthCorrelation: string;
     unspokenDiscomforts: string;
   };
+  connectionAudit: {
+    easiestPositiveInteractions: string;
+    anxietyVsRealityCheck: string;
+    boundaryCueCalibration: string;
+  };
   redo: {
+    mode: RedoMode;
     context: string;
     actualResponse: string;
     observation: string;
     feeling: string;
     need: string;
     request: string;
+    connectionSituation: string;
+    whatHeldMeBack: string;
+    observationAppreciation: string;
+    playfulFollowUp: string;
+    cleanOpenExit: string;
   };
   evaluation: {
     steadinessMoment1: string;
@@ -88,17 +111,37 @@ export interface WeeklyCalibrationData {
   };
 }
 
-const VALID_SKILLS: ReadonlySet<string> = new Set([
+export const VALID_SKILLS: ReadonlySet<string> = new Set([
   'Somatic & Tone Catching',
   'Observation Without Evaluation',
   'Empathy Before Education',
   'Early Vulnerable Expression',
+  'Warm Presence & Genuine Curiosity',
+  'Observation-Based Appreciation',
+  'Playful Banter With an Open Exit',
+  'Grounded Confidence',
 ]);
 
-function coerceSkill(value: unknown): MicroSkillName | '' {
-  return typeof value === 'string' && VALID_SKILLS.has(value)
-    ? (value as MicroSkillName)
-    : '';
+export function coerceSkill(value: unknown): MicroSkillName | '' {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (VALID_SKILLS.has(trimmed)) {
+    return trimmed as MicroSkillName;
+  }
+  if (trimmed === 'Grounded Confidence (No Shame Spirals)') {
+    return 'Grounded Confidence';
+  }
+  return '';
+}
+
+export function coerceReciprocityCue(value: unknown): ReciprocityCue {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim();
+  if (trimmed === 'N/A' || /^N\/A$/i.test(trimmed)) return 'N/A';
+  if (trimmed === 'Green' || /^Green\b/i.test(trimmed)) return 'Green';
+  if (trimmed === 'Yellow' || /^Yellow\b/i.test(trimmed)) return 'Yellow';
+  if (trimmed === 'Red' || /^Red\b/i.test(trimmed)) return 'Red';
+  return '';
 }
 
 export function getTodayIsoDate(): string {
@@ -121,6 +164,15 @@ export function getWeekStartIsoDate(): string {
 }
 
 export function createDefaultDailyLog(dateStr = ''): DailyLogData {
+  const emptyTier = (): DailyTierEntry => ({
+    plannedOpportunity: '',
+    targetMicroSkill: '',
+    desiredOutcome: '',
+    postReflection: '',
+    cueRead: '',
+    safetyExitCheck: '',
+  });
+
   return {
     date: dateStr,
     hoursSlept: '',
@@ -138,32 +190,13 @@ export function createDefaultDailyLog(dateStr = ''): DailyLogData {
       pacingBandwidth: false,
       relationalSpaceChecked: false,
       relationalSpaceNote: '',
+      openExitZeroObligation: false,
     },
     tiers: {
-      tier1: {
-        plannedOpportunity: '',
-        targetMicroSkill: '',
-        desiredOutcome: '',
-        postReflection: '',
-      },
-      tier2: {
-        plannedOpportunity: '',
-        targetMicroSkill: '',
-        desiredOutcome: '',
-        postReflection: '',
-      },
-      tier3: {
-        plannedOpportunity: '',
-        targetMicroSkill: '',
-        desiredOutcome: '',
-        postReflection: '',
-      },
-      tier4: {
-        plannedOpportunity: '',
-        targetMicroSkill: '',
-        desiredOutcome: '',
-        postReflection: '',
-      },
+      tier1: emptyTier(),
+      tier2: emptyTier(),
+      tier3: emptyTier(),
+      tier4: emptyTier(),
     },
     eveningDebrief: {
       trigger: '',
@@ -172,6 +205,7 @@ export function createDefaultDailyLog(dateStr = ''): DailyLogData {
       physicalSensations: '',
       behaviorAndAlternative: '',
       quietWin: '',
+      positiveConnectionWin: '',
     },
   };
 }
@@ -185,6 +219,8 @@ export function normalizeDailyLog(raw: Partial<DailyLogData> | null | undefined)
     targetMicroSkill: coerceSkill(t?.targetMicroSkill),
     desiredOutcome: typeof t?.desiredOutcome === 'string' ? t.desiredOutcome : '',
     postReflection: typeof t?.postReflection === 'string' ? t.postReflection : '',
+    cueRead: coerceReciprocityCue(t?.cueRead),
+    safetyExitCheck: typeof t?.safetyExitCheck === 'string' ? t.safetyExitCheck : '',
   });
 
   return {
@@ -208,6 +244,7 @@ export function normalizeDailyLog(raw: Partial<DailyLogData> | null | undefined)
         typeof raw.boundaries?.relationalSpaceNote === 'string'
           ? raw.boundaries.relationalSpaceNote
           : '',
+      openExitZeroObligation: Boolean(raw.boundaries?.openExitZeroObligation),
     },
     tiers: {
       tier1: normalizeTier(raw.tiers?.tier1),
@@ -228,56 +265,55 @@ export function normalizeDailyLog(raw: Partial<DailyLogData> | null | undefined)
           ? raw.eveningDebrief.behaviorAndAlternative
           : '',
       quietWin: typeof raw.eveningDebrief?.quietWin === 'string' ? raw.eveningDebrief.quietWin : '',
+      positiveConnectionWin:
+        typeof raw.eveningDebrief?.positiveConnectionWin === 'string'
+          ? raw.eveningDebrief.positiveConnectionWin
+          : '',
     },
   };
 }
 
 export function createDefaultWeeklyCalibration(weekOfStr = ''): WeeklyCalibrationData {
+  const emptyTier = (): WeeklyTierEntry => ({
+    plannedOpportunities: '',
+    targetSkill: '',
+    desiredGoal: '',
+    outcomeAchieved: '',
+    reflection: '',
+  });
+
   return {
     weekOf: weekOfStr,
     primaryWeeklyTheme: '',
     tiers: {
-      tier1: {
-        plannedOpportunities: '',
-        targetSkill: '',
-        desiredGoal: '',
-        outcomeAchieved: '',
-        reflection: '',
-      },
-      tier2: {
-        plannedOpportunities: '',
-        targetSkill: '',
-        desiredGoal: '',
-        outcomeAchieved: '',
-        reflection: '',
-      },
-      tier3: {
-        plannedOpportunities: '',
-        targetSkill: '',
-        desiredGoal: '',
-        outcomeAchieved: '',
-        reflection: '',
-      },
-      tier4: {
-        plannedOpportunities: '',
-        targetSkill: '',
-        desiredGoal: '',
-        outcomeAchieved: '',
-        reflection: '',
-      },
+      tier1: emptyTier(),
+      tier2: emptyTier(),
+      tier3: emptyTier(),
+      tier4: emptyTier(),
     },
     audit: {
       recurringTriggers: '',
       somaticBandwidthCorrelation: '',
       unspokenDiscomforts: '',
     },
+    connectionAudit: {
+      easiestPositiveInteractions: '',
+      anxietyVsRealityCheck: '',
+      boundaryCueCalibration: '',
+    },
     redo: {
+      mode: 'conflict',
       context: '',
       actualResponse: '',
       observation: '',
       feeling: '',
       need: '',
       request: '',
+      connectionSituation: '',
+      whatHeldMeBack: '',
+      observationAppreciation: '',
+      playfulFollowUp: '',
+      cleanOpenExit: '',
     },
     evaluation: {
       steadinessMoment1: '',
@@ -309,6 +345,8 @@ export function normalizeWeeklyCalibration(
     reflection: typeof t?.reflection === 'string' ? t.reflection : '',
   });
 
+  const redoMode: RedoMode = raw.redo?.mode === 'connection' ? 'connection' : 'conflict';
+
   return {
     weekOf: typeof raw.weekOf === 'string' ? raw.weekOf : base.weekOf,
     primaryWeeklyTheme: coerceSkill(raw.primaryWeeklyTheme),
@@ -330,7 +368,22 @@ export function normalizeWeeklyCalibration(
           ? raw.audit.unspokenDiscomforts
           : '',
     },
+    connectionAudit: {
+      easiestPositiveInteractions:
+        typeof raw.connectionAudit?.easiestPositiveInteractions === 'string'
+          ? raw.connectionAudit.easiestPositiveInteractions
+          : '',
+      anxietyVsRealityCheck:
+        typeof raw.connectionAudit?.anxietyVsRealityCheck === 'string'
+          ? raw.connectionAudit.anxietyVsRealityCheck
+          : '',
+      boundaryCueCalibration:
+        typeof raw.connectionAudit?.boundaryCueCalibration === 'string'
+          ? raw.connectionAudit.boundaryCueCalibration
+          : '',
+    },
     redo: {
+      mode: redoMode,
       context: typeof raw.redo?.context === 'string' ? raw.redo.context : '',
       actualResponse:
         typeof raw.redo?.actualResponse === 'string' ? raw.redo.actualResponse : '',
@@ -338,6 +391,18 @@ export function normalizeWeeklyCalibration(
       feeling: typeof raw.redo?.feeling === 'string' ? raw.redo.feeling : '',
       need: typeof raw.redo?.need === 'string' ? raw.redo.need : '',
       request: typeof raw.redo?.request === 'string' ? raw.redo.request : '',
+      connectionSituation:
+        typeof raw.redo?.connectionSituation === 'string' ? raw.redo.connectionSituation : '',
+      whatHeldMeBack:
+        typeof raw.redo?.whatHeldMeBack === 'string' ? raw.redo.whatHeldMeBack : '',
+      observationAppreciation:
+        typeof raw.redo?.observationAppreciation === 'string'
+          ? raw.redo.observationAppreciation
+          : '',
+      playfulFollowUp:
+        typeof raw.redo?.playfulFollowUp === 'string' ? raw.redo.playfulFollowUp : '',
+      cleanOpenExit:
+        typeof raw.redo?.cleanOpenExit === 'string' ? raw.redo.cleanOpenExit : '',
     },
     evaluation: {
       steadinessMoment1:

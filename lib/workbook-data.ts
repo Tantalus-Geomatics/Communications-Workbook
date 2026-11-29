@@ -16,6 +16,7 @@ export interface PracticeTip {
 export interface CoreMicroSkill {
   id: string;
   number: string;
+  pillar: 'conflict' | 'connection';
   name: MicroSkillName;
   subtitle: string;
   fullHeading: string;
@@ -32,6 +33,8 @@ export interface PracticeTierInfo {
   shortName: string;
   environment: string;
   description: string;
+  pillar1Focus: string;
+  pillar2Focus: string;
   dailyTitle: string;
   dailyOpportunityLabel: string;
   dailyOpportunityPlaceholder: string;
@@ -50,24 +53,34 @@ export interface FauxFeelingRow {
   unmetNeeds: string;
 }
 
+export interface SafetyCueRow {
+  level: 'Green' | 'Yellow' | 'Red';
+  subtitle: string;
+  signals: string;
+  meaning: string;
+  action: string;
+}
+
 export const WORKBOOK_INTRO = {
   title: 'Communication Mastery & Deliberate Practice Workbook',
-  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. Just as you would prepare and run mock scenarios before an important field test, this workbook gives you a structured system to train your nervous system and communication habits every day.',
+  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. Just as you would prepare and run mock scenarios before an important field test, this workbook gives you a structured system to train both steadiness under conflict (Pillar 1) and warm, safe connection (Pillar 2).',
+  pillar2Philosophy:
+    'Safe flirting is not a performance or a persuasion tactic. It is warm, playful curiosity offered with zero obligation and an open exit. When someone feels completely free to say "no," step back, or keep things purely friendly without facing pressure, guilt, or awkwardness, they feel genuinely safe around you.',
   sections: [
     {
       label: 'Section 1 — Reference Sheet',
       description:
-        'Keep this handy to review the four core micro-skills, compare reactive vs. constructive phrasing, and check the expanded Feelings & Needs vocabulary in real time.',
+        'Review all eight core micro-skills across Pillar 1 (Conflict) and Pillar 2 (Connection & Safe Flirting), check the Safety & Reciprocity Guide, and browse the Feelings & Needs vocabulary.',
     },
     {
       label: 'Section 2 — Daily Practice & Tier Log',
       description:
-        'Use this template each day. Spend 2 minutes in the morning setting your intentions and boundaries, identify practice opportunities across the four tiers, and spend 8 minutes in the evening logging your post-interaction reflections and trigger debrief.',
+        'Spend 2 minutes in the morning setting intentions and boundaries, plan opportunities across Tiers 1–4 with optional cue calibration, and spend 8 minutes in the evening on your debrief and wins.',
     },
     {
       label: 'Section 3 — Weekly Calibration & Tier Log',
       description:
-        'Use this template every Sunday. Spend 20 minutes mapping out your weekly tier opportunities, auditing physical and schedule triggers, scripting one conversation "redo," and evaluating your growth without shame.',
+        'Spend 20 minutes every Sunday mapping weekly tier opportunities, auditing conflict triggers and positive connection patterns, scripting a Conflict Redo or Connection Rehearsal, and reviewing growth without shame.',
     },
   ],
 };
@@ -76,6 +89,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
   {
     id: 'skill-1',
     number: '01',
+    pillar: 'conflict',
     name: 'Somatic & Tone Catching',
     subtitle: 'The Circuit Breaker',
     fullHeading: 'Skill 1: Somatic & Tone Catching (The Circuit Breaker)',
@@ -132,6 +146,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
   {
     id: 'skill-2',
     number: '02',
+    pillar: 'conflict',
     name: 'Observation Without Evaluation',
     subtitle: 'Separating Facts From Stories',
     fullHeading: 'Skill 2: Observation Without Evaluation',
@@ -193,6 +208,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
   {
     id: 'skill-3',
     number: '03',
+    pillar: 'conflict',
     name: 'Empathy Before Education',
     subtitle: 'Building Safety First',
     fullHeading: 'Skill 3: Empathy Before Education',
@@ -249,6 +265,7 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
   {
     id: 'skill-4',
     number: '04',
+    pillar: 'conflict',
     name: 'Early Vulnerable Expression',
     subtitle: 'Requests Over Demands',
     fullHeading: 'Skill 4: Early, Vulnerable Expression (Requests Over Demands)',
@@ -301,7 +318,287 @@ export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
       },
     ],
   },
+  {
+    id: 'skill-5',
+    number: '05',
+    pillar: 'connection',
+    name: 'Warm Presence & Genuine Curiosity',
+    subtitle: 'Downshifting Out of Task-Mode',
+    fullHeading: 'Skill 5: Warm Presence & Genuine Curiosity',
+    corePrinciple:
+      'Connection begins when you downshift out of task-mode and become genuinely interested in the person in front of you. Slowing your cadence, softening your posture, and asking curious questions about what lights someone up signals immediate emotional safety—far more than trying to impress, fix, or debate.',
+    comparisonHeading: 'Examples: Task-Mode / Interviewing vs. Warm Presence',
+    quickCue: 'Drop shoulders, slow your cadence by 15%, and follow what genuinely lights them up rather than rapid-fire factual questions.',
+    examples: [
+      {
+        situation: 'Meeting someone at a coffee shop, climbing gym, or social event',
+        reactiveLabel: 'Task-Mode / Interviewing',
+        reactiveText:
+          'Rapid-fire factual questions ("Where do you work? How long have you lived here?") while standing stiffly or mentally planning your next line.',
+        constructiveLabel: 'Warm Presence',
+        constructiveText:
+          'Relaxed shoulders, warm eye contact, and following a detail they actually care about ("You looked pretty focused on that route—have you been projecting that one for a while?").',
+      },
+      {
+        situation: 'When someone shares an opinion or enthusiasm you don\'t fully share',
+        reactiveLabel: 'Task-Mode / Debating',
+        reactiveText:
+          'Correcting a detail or explaining why another approach is better ("Actually, the data shows that\'s not really effective").',
+        constructiveLabel: 'Warm Presence',
+        constructiveText:
+          'Turning on genuine curiosity ("That\'s interesting—what got you into that?" or "I love how much thought you\'ve put into this").',
+      },
+      {
+        situation: 'Running into an acquaintance while busy',
+        reactiveLabel: 'Task-Mode',
+        reactiveText: 'Speaking quickly with clipped energy and glancing at your phone.',
+        constructiveLabel: 'Warm Presence',
+        constructiveText:
+          'Pausing for 30 seconds, putting your phone away, smiling, and offering an unhurried greeting ("Hey, really good to see you—how\'s your week treating you?").',
+      },
+    ],
+    howToApply: [
+      {
+        title: 'The 30-Second Grounding Reset',
+        detail:
+          'Before walking into a room or approaching someone, drop your shoulders, unclench your jaw, take one slow exhale, and shift from "How am I coming across?" to "What is interesting about this person?"',
+      },
+      {
+        title: 'Speak 15% Slower',
+        detail:
+          'Calm, unhurried vocal pacing communicates steadiness and prevents nervous energy from coming across as intensity.',
+      },
+      {
+        title: 'Use Their Name Naturally',
+        detail: 'Remember and use the person\'s name warmly without overdoing it.',
+      },
+    ],
+  },
+  {
+    id: 'skill-6',
+    number: '06',
+    pillar: 'connection',
+    name: 'Observation-Based Appreciation',
+    subtitle: 'Specific Warmth Without Pressure',
+    fullHeading: 'Skill 6: Observation-Based Appreciation',
+    corePrinciple:
+      'In NVC, genuine appreciation names what you specifically observed and how it positively affected you—without flattery, exaggeration, or expecting anything in return. Specific, grounded compliments make people feel genuinely seen rather than put on the spot or placed on a pedestal.',
+    comparisonHeading: 'Examples: Generic / Heavy vs. Observation-Based Appreciation',
+    quickCue: 'Compliment choices, energy, or humor specifically—and drop the hook without waiting for validation back.',
+    examples: [
+      {
+        situation: 'Complimenting someone you\'re chatting with',
+        reactiveLabel: 'Generic / Pressured',
+        reactiveText:
+          '"You\'re gorgeous" or "You\'re the most amazing person I\'ve met all week." (Can feel rehearsed, overly intense, or create pressure to reciprocate.)',
+        constructiveLabel: 'Observation-Based',
+        constructiveText: '"You have a really great laugh—it immediately lightens up the whole table."',
+      },
+      {
+        situation: 'Appreciating someone\'s style or energy',
+        reactiveLabel: 'Generic / Heavy',
+        reactiveText: '"I\'m so lucky you\'re even talking to me."',
+        constructiveLabel: 'Observation-Based',
+        constructiveText:
+          '"I love how animated you get when you talk about your trip—it\'s genuinely fun to listen to."',
+      },
+      {
+        situation: 'Sending a warm follow-up text after a good interaction',
+        reactiveLabel: 'Heavy / Obligating',
+        reactiveText:
+          'Sending multiple long paragraphs about how meaningful the conversation was and asking if they felt the same way.',
+        constructiveLabel: 'Observation-Based',
+        constructiveText:
+          '"Really enjoyed our chat about books today. Hope the rest of your week goes smoothly—no need to reply if you\'re swamped."',
+      },
+    ],
+    howToApply: [
+      {
+        title: 'Compliment Choices, Energy, or Actions First',
+        detail:
+          'Notice things they chose or expressed (humor, perspective, style, focus, warmth) rather than leading with generic comments about appearance.',
+      },
+      {
+        title: 'Drop the Hook',
+        detail:
+          'Deliver the compliment cleanly and let it land—don\'t linger waiting for validation or a compliment back.',
+      },
+      {
+        title: 'Keep It Proportional',
+        detail: 'Match the warmth of your appreciation to the actual depth of the relationship.',
+      },
+    ],
+  },
+  {
+    id: 'skill-7',
+    number: '07',
+    pillar: 'connection',
+    name: 'Playful Banter With an Open Exit',
+    subtitle: 'Low-Stakes Game of Catch',
+    fullHeading: 'Skill 7: Playful Banter With an Open Exit',
+    corePrinciple:
+      'Healthy flirting works like a low-stakes game of catch, rooted in NVC\'s principle of Requests Over Demands. You toss one lighthearted observation, playful assumption, or gentle tease—and then pause to read cues. If they toss it back, you keep playing; if they respond neutrally or seem busy, you smoothly return to friendly conversation with zero resentment or pursuit.',
+    comparisonHeading: 'Examples: Pressured / Pursuing vs. Playful With an Open Exit',
+    quickCue: 'One toss, one pause. Offer invitations with zero obligation and respect the very first Yellow/Red cue cleanly.',
+    examples: [
+      {
+        situation: 'Playful teasing during a casual conversation',
+        reactiveLabel: 'Pressured / Sharp',
+        reactiveText:
+          'Poking at an actual insecurity, or doubling down with three jokes in a row when the first one didn\'t land.',
+        constructiveLabel: 'Playful & Safe',
+        constructiveText:
+          'Smiling warmly after they mention a quirky preference ("Pineapple on pizza? Okay, I see you like living dangerously."), then pausing to see if they laugh or play back.',
+      },
+      {
+        situation: 'Inviting someone to connect further',
+        reactiveLabel: 'Pressured / Cornering',
+        reactiveText:
+          '"Give me your number so we can hang out this weekend" or pushing for a specific day when they hesitate.',
+        constructiveLabel: 'Open Exit',
+        constructiveText:
+          '"I\'ve really enjoyed talking with you. I have to head out soon, but I\'d love to grab coffee sometime if you\'re up for it—totally fine if not." (Or offering your number so they hold complete choice.)',
+      },
+      {
+        situation: 'Ending a text exchange or conversation',
+        reactiveLabel: 'Jamming the Door',
+        reactiveText:
+          'Saying "I\'ll let you go" and then sending two or three extra messages to keep the thread alive.',
+        constructiveLabel: 'Clean Exit',
+        constructiveText:
+          'Ending on a warm, light note and stopping immediately when they signal they are busy or wrapping up.',
+      },
+    ],
+    howToApply: [
+      {
+        title: 'One Toss, One Pause',
+        detail: 'Never escalate twice without a clear green cue in between.',
+      },
+      {
+        title: 'Tease About Strength or Quirks, Never Insecurities',
+        detail: 'Keep humor clearly affectionate, never sarcastic or cutting.',
+      },
+      {
+        title: 'Respect the First "No" or Hesitation',
+        detail:
+          'Treat a polite decline or neutral response as helpful information, not a challenge to overcome.',
+      },
+    ],
+  },
+  {
+    id: 'skill-8',
+    number: '08',
+    pillar: 'connection',
+    name: 'Grounded Confidence',
+    subtitle: 'No Shame Spirals',
+    fullHeading: 'Skill 8: Grounded Confidence (No Shame Spirals)',
+    corePrinciple:
+      'In NVC, harsh self-judgment is violence turned inward. When a joke falls flat, a moment feels awkward, or someone isn\'t interested, swinging into self-deprecation ("I\'m so awkward," "Sorry for bothering you") unintentionally puts the burden on the other person to soothe and reassure you. Grounded confidence means staying kind to yourself and calm in your own skin so the other person never has to manage your feelings.',
+    comparisonHeading: 'Examples: Shame Collapse vs. Grounded Confidence',
+    quickCue: 'Own awkward moments lightly without self-deprecation; never apologize simply for initiating warm, respectful conversation.',
+    examples: [
+      {
+        situation: 'When a playful comment lands awkwardly',
+        reactiveLabel: 'Shame Collapse',
+        reactiveText:
+          '"Ugh, I\'m terrible at this, I don\'t know why I said that—sorry for being weird."',
+        constructiveLabel: 'Grounded Confidence',
+        constructiveText:
+          'A light, self-aware smile ("Okay, that sounded way smoother in my head"), then smoothly moving on to the next topic.',
+      },
+      {
+        situation: 'When someone declines an invitation or isn\'t interested',
+        reactiveLabel: 'Shame Collapse / Self-Deprecation',
+        reactiveText: '"I figured, no worries, I shouldn\'t have asked and made things uncomfortable."',
+        constructiveLabel: 'Grounded Confidence',
+        constructiveText: '"Totally fair, thanks for letting me know! Hope you have a great rest of your week."',
+      },
+      {
+        situation: 'When you feel a spike of social anxiety before speaking',
+        reactiveLabel: 'Shame Collapse',
+        reactiveText: 'Beating yourself up internally for feeling nervous or freezing up.',
+        constructiveLabel: 'Grounded Confidence',
+        constructiveText:
+          'Silently naming the feeling with self-empathy ("There\'s a wave of nervousness because I care about making people feel comfortable"), taking a breath, and taking one small, manageable step.',
+      },
+    ],
+    howToApply: [
+      {
+        title: 'Audit Your Apologies',
+        detail:
+          'Only apologize if you actually crossed a boundary—never apologize for simply existing, initiating friendly conversation, or expressing polite interest.',
+      },
+      {
+        title: 'Own Your Steadiness',
+        detail: 'Remind yourself that awkward moments are normal, brief, and completely survivable.',
+      },
+      {
+        title: 'Separate Outcome From Worth',
+        detail:
+          'A neutral response or a "no" means mismatch of timing or interest, not that you did something wrong or made someone unsafe.',
+      },
+    ],
+  },
 ];
+
+export const PILLAR_1_SKILLS = CORE_MICRO_SKILLS.filter((s) => s.pillar === 'conflict');
+export const PILLAR_2_SKILLS = CORE_MICRO_SKILLS.filter((s) => s.pillar === 'connection');
+
+export const SAFETY_RECIPROCITY_GUIDE = {
+  heading: 'Safety & Reciprocity Calibration Guide',
+  intro:
+    'Use this real-time cue guide to take the guesswork out of reading comfort and interest—prioritizing emotional safety and effortless choice at every step.',
+  cues: [
+    {
+      level: 'Green',
+      subtitle: 'Reciprocation',
+      signals:
+        'Relaxed posture angled toward you; sustained eye contact and genuine smiling; asking you questions back; playful teasing; keeping the conversation going after natural pauses.',
+      meaning: 'They feel comfortable, engaged, and open to continued connection.',
+      action:
+        'Stay relaxed and present. Safe to share observation-based appreciation, light banter, or a low-pressure invitation.',
+    },
+    {
+      level: 'Yellow',
+      subtitle: 'Neutral / Polite',
+      signals:
+        'Polite but brief answers; body angled partially away; glancing at phone, watch, or friends; smiling politely without adding to the thread.',
+      meaning:
+        'They may be busy, tired, distracted, or simply keeping things polite and friendly.',
+      action:
+        'Do not escalate. Drop playful teasing, keep your energy warm and brief, and wrap up smoothly ("Nice chatting with you—enjoy the rest of your day").',
+    },
+    {
+      level: 'Red',
+      subtitle: 'Boundary / Discomfort',
+      signals:
+        'Stepping back; closed-off posture; one-word replies; avoiding eye contact; explicitly saying they have to go, are busy, or need space.',
+      meaning: 'They are signaling a clear boundary or discomfort.',
+      action:
+        'Exit immediately and cleanly. Smile briefly, honor the boundary on the very first cue with zero over-explaining or follow-up texts, and move on gracefully.',
+    },
+  ] satisfies SafetyCueRow[],
+  mindfulnessCheck: {
+    title: 'Pre-Interaction Mindfulness Check-In',
+    duration: '30 Seconds',
+    lead: 'Before stepping into a social setting or initiating a conversation, run this three-point check:',
+    steps: [
+      {
+        label: '1. Body',
+        detail: 'Drop shoulders, unclench jaw, exhale slowly.',
+      },
+      {
+        label: '2. Intention',
+        detail:
+          '"My goal is warm curiosity and making this person\'s day 5% lighter—not securing an outcome."',
+      },
+      {
+        label: '3. Exit',
+        detail: '"I am completely okay with a Green, Yellow, or Red response."',
+      },
+    ],
+  },
+};
 
 export const PRACTICE_TIERS: PracticeTierInfo[] = [
   {
@@ -310,13 +607,18 @@ export const PRACTICE_TIERS: PracticeTierInfo[] = [
     shortName: 'Solo Rehearsal',
     environment: 'Written & Mental Rehearsal',
     description:
-      'Rewriting past interactions, scripting difficult conversations, and practicing validation phrases out loud with zero social pressure.',
+      'Rewriting past interactions, scripting difficult conversations, and rehearsing grounded compliments or validation phrases out loud with zero social pressure.',
+    pillar1Focus:
+      'Rewriting tense moments in NVC format; rehearsing validation bridges.',
+    pillar2Focus:
+      'Rehearsing observation-based compliments, playful lines, and clean exits out loud so they feel natural in your voice.',
     dailyTitle: 'Tier 1: Solo Rehearsal (Written or Spoken Practice)',
     dailyOpportunityLabel: 'Planned Opportunity / Exercise',
     dailyOpportunityPlaceholder:
-      'e.g., Rewrite one past tense moment in NVC format; rehearse a validation phrase out loud',
+      'e.g., Rewrite a tense moment in NVC format, or rehearse 2 observation-based compliments aloud',
     dailyReflectionPlaceholder: 'Did I achieve my goal? How did the phrasing feel in my body?',
-    weeklyExamplePlan: 'Complete 3 evening trigger logs; script 1 tough conversation.',
+    weeklyExamplePlan:
+      'Complete 3 evening trigger logs; script 1 tough conversation or 2 playful openers.',
   },
   {
     id: 'tier2',
@@ -324,12 +626,18 @@ export const PRACTICE_TIERS: PracticeTierInfo[] = [
     shortName: 'Low-Stakes',
     environment: 'Everyday Interactions',
     description:
-      'Practicing warm presence, unhurried pacing, and curious listening with baristas, cashiers, contractors, or acquaintances.',
+      'Practicing warm presence, unhurried pacing, curious listening, and zero-pressure compliments with baristas, cashiers, contractors, or neighbors.',
+    pillar1Focus:
+      'Unhurried pacing and curious listening with clerks, contractors, or neighbors.',
+    pillar2Focus:
+      'Practicing warm presence, relaxed eye contact, and one specific, zero-pressure compliment in everyday errands.',
     dailyTitle: 'Tier 2: Low-Stakes Interaction (Everyday Encounters)',
     dailyOpportunityLabel: 'Planned Opportunity',
-    dailyOpportunityPlaceholder: 'e.g., Chatting with a barista, store clerk, contractor, or neighbor',
+    dailyOpportunityPlaceholder:
+      'e.g., Warm unhurried greeting with a barista, store clerk, contractor, or neighbor',
     dailyReflectionPlaceholder: 'Did I achieve my goal? What went well, and what would I adjust?',
-    weeklyExamplePlan: 'Practice unhurried listening and 2 curious questions in 5 everyday encounters.',
+    weeklyExamplePlan:
+      'Practice unhurried presence and 1 grounded compliment across 5 everyday encounters.',
   },
   {
     id: 'tier3',
@@ -337,27 +645,38 @@ export const PRACTICE_TIERS: PracticeTierInfo[] = [
     shortName: 'Trusted Circle',
     environment: 'Friends, Family & Peers',
     description:
-      'Practicing Empathy Before Education and Early Vulnerable Expression with people you know and care about during normal conversations.',
+      'Practicing Empathy Before Education, Early Vulnerable Expression, genuine curiosity, and lighthearted banter with people you know and care about.',
+    pillar1Focus:
+      'Empathy before education; voicing small discomforts within 24 hours.',
+    pillar2Focus:
+      'Practicing genuine curiosity, lighthearted banter, and grounded humor with friends and peers.',
     dailyTitle: 'Tier 3: Trusted Circle (Friends, Family, or Colleagues)',
     dailyOpportunityLabel: 'Planned Opportunity',
-    dailyOpportunityPlaceholder: 'e.g., Coffee with a friend, call with family, check-in with a coworker',
-    dailyReflectionPlaceholder: 'Did I achieve my goal? Did I offer empathy before education?',
-    weeklyExamplePlan: 'Practice Empathy Before Education during 3 discussions with friends/family.',
+    dailyOpportunityPlaceholder:
+      'e.g., Coffee with a friend, check-in with a coworker, or playful banter with peers',
+    dailyReflectionPlaceholder: 'Did I achieve my goal? Did I lead with empathy or warm curiosity?',
+    weeklyExamplePlan:
+      'Practice Empathy Before Education or lighthearted curiosity during 3 discussions with friends/family.',
   },
   {
     id: 'tier4',
     tierLabel: 'Tier 4: High-Stakes',
     shortName: 'High-Stakes',
-    environment: 'Friction, Feedback & Conflict',
+    environment: 'Friction OR Romantic Interest',
     description:
-      'Applying all four skills under real emotional activation—pausing defensiveness, validating impact first, and maintaining boundaries calmly.',
-    dailyTitle: 'Tier 4: High-Stakes / Friction (Feedback, Disagreement, or Emotional Activation)',
+      'Applying steadiness under real activation—whether regulating defensiveness during conflict or initiating warm banter/interest while calibrating Green/Yellow/Red cues.',
+    pillar1Focus:
+      'Pausing defensiveness, catching sharp tone, and validating impact during conflict.',
+    pillar2Focus:
+      'Initiating playful banter or expressing genuine interest with someone you\'re attracted to while reading Green/Yellow/Red cues and keeping an open exit.',
+    dailyTitle: 'Tier 4: High-Stakes (Friction OR Romantic Interest)',
     dailyOpportunityLabel: 'Planned or Unplanned Opportunity',
     dailyOpportunityPlaceholder:
-      'e.g., Navigating a tough client quote, receiving feedback, or holding a boundary',
+      'e.g., Navigating a tough client quote, holding a boundary, or starting a warm playful chat with someone you find intriguing',
     dailyReflectionPlaceholder:
-      'Did I achieve my goal? How effectively did I catch my tone and somatic cues?',
-    weeklyExamplePlan: 'Voice any small discomfort within 24 hours; enforce "no conflict over text."',
+      'Did I achieve my goal? How well did I regulate my nervous system or honor cues?',
+    weeklyExamplePlan:
+      'Voice small discomforts within 24h; honor first Yellow/Red cue cleanly in social/dating moments.',
   },
 ];
 

@@ -15,10 +15,15 @@ import type { ImportFeedback } from './WorkbookShell';
 import type {
   MicroSkillName,
   OutcomeStatus,
+  RedoMode,
   WeeklyCalibrationData,
   WeeklyTierEntry,
 } from '@/lib/workbook-types';
-import { CORE_MICRO_SKILLS, PRACTICE_TIERS } from '@/lib/workbook-data';
+import {
+  PILLAR_1_SKILLS,
+  PILLAR_2_SKILLS,
+  PRACTICE_TIERS,
+} from '@/lib/workbook-data';
 import {
   calculateWeeklyProgress,
   downloadMarkdownFile,
@@ -41,7 +46,26 @@ interface WeeklyCalibrationFormProps {
   onDismissImportFeedback: () => void;
 }
 
-const MICRO_SKILL_OPTIONS: MicroSkillName[] = CORE_MICRO_SKILLS.map((s) => s.name);
+function renderSkillOptgroups() {
+  return (
+    <>
+      <optgroup label="Pillar 1: Steadiness & Conflict">
+        {PILLAR_1_SKILLS.map((skill) => (
+          <option key={skill.id} value={skill.name}>
+            {skill.name}
+          </option>
+        ))}
+      </optgroup>
+      <optgroup label="Pillar 2: Connection & Safe Flirting">
+        {PILLAR_2_SKILLS.map((skill) => (
+          <option key={skill.id} value={skill.name}>
+            {skill.name}
+          </option>
+        ))}
+      </optgroup>
+    </>
+  );
+}
 
 const inputBaseClass =
   'w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#64748B] transition-colors focus:border-[#1D5C59] focus:outline-none focus:ring-2 focus:ring-[#1D5C59]/20';
@@ -333,11 +357,7 @@ export default function WeeklyCalibrationForm({
                 className={inputBaseClass}
               >
                 <option value="">Select primary weekly theme...</option>
-                {MICRO_SKILL_OPTIONS.map((skill) => (
-                  <option key={skill} value={skill}>
-                    {skill}
-                  </option>
-                ))}
+                {renderSkillOptgroups()}
               </select>
             </div>
           </div>
@@ -419,12 +439,8 @@ export default function WeeklyCalibrationForm({
                         }
                         className={inputBaseClass}
                       >
-                        <option value="">Select primary weekly theme...</option>
-                        {MICRO_SKILL_OPTIONS.map((skill) => (
-                          <option key={skill} value={skill}>
-                            {skill}
-                          </option>
-                        ))}
+                        <option value="">Select target micro-skill...</option>
+                        {renderSkillOptgroups()}
                       </select>
                     </div>
 
@@ -606,187 +622,497 @@ export default function WeeklyCalibrationForm({
           </div>
         </section>
 
-        {/* Part C: The Weekly Script "Redo" */}
+        {/* Part B2: Connection, Warmth & Safety Audit */}
         <section
-          aria-labelledby="weekly-part-c-heading"
+          id="weekly-connection-audit"
+          aria-labelledby="weekly-connection-audit-heading"
           className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-5"
         >
           <div className="space-y-1 border-b border-[#E2E8F0] pb-4">
-            <div className="text-xs font-bold text-[#1E3A5F]">
-              Part C · NVC Rehearsal
+            <div className="text-xs font-bold text-[#134E4A]">
+              Part B · Pillar 2 Pattern Recognition
             </div>
-            <h3 id="weekly-part-c-heading" className="text-lg font-bold text-[#0F172A]">
-              The Weekly Script &ldquo;Redo&rdquo;
+            <h3
+              id="weekly-connection-audit-heading"
+              className="text-lg font-bold text-[#0F172A]"
+            >
+              Connection, Warmth &amp; Safety Audit
             </h3>
             <p className="text-sm text-[#334155]">
-              Choose the single most challenging or unsatisfying interaction from
-              your week and rewrite how you would approach it using{' '}
-              <strong className="font-semibold text-[#1E3A5F]">
-                Nonviolent Communication
+              Notice where{' '}
+              <strong className="font-semibold text-[#134E4A]">
+                warmth flowed naturally
               </strong>
-              .
+              , test anxious predictions against real-world feedback, and{' '}
+              <em>verify how cleanly you honored reciprocity cues.</em>
             </p>
           </div>
 
           <div className="space-y-4">
             <div className="space-y-1.5">
               <label
-                htmlFor="redo-context"
+                htmlFor="audit-easiest-positive"
                 className="block text-xs font-bold text-[#1E293B]"
               >
-                Context (<em>Briefly describe the situation</em>)
+                1. Easiest Positive Interactions This Week
               </label>
               <textarea
-                id="redo-context"
+                id="audit-easiest-positive"
                 rows={2}
-                value={data.redo.context}
+                value={data.connectionAudit.easiestPositiveInteractions}
                 onChange={(e) =>
                   onChange((prev) => ({
                     ...prev,
-                    redo: { ...prev.redo, context: e.target.value },
+                    connectionAudit: {
+                      ...prev.connectionAudit,
+                      easiestPositiveInteractions: e.target.value,
+                    },
                   }))
                 }
-                placeholder="Who was involved, when did it happen, and what was the setting?"
+                placeholder="Where did warmth, humor, or genuine curiosity feel natural and reciprocal?"
                 className={resizableTextareaClass}
               />
               <div className="hidden print:block print-field-value text-sm">
-                {data.redo.context || ' '}
+                {data.connectionAudit.easiestPositiveInteractions || ' '}
               </div>
             </div>
 
             <div className="space-y-1.5">
               <label
-                htmlFor="redo-actual"
-                className="block text-xs font-bold text-[#9A3412]"
+                htmlFor="audit-anxiety-reality"
+                className="block text-xs font-bold text-[#1E293B]"
               >
-                What I Actually Said or Did
+                2. Anxiety vs. Reality Check
               </label>
               <textarea
-                id="redo-actual"
+                id="audit-anxiety-reality"
                 rows={2}
-                value={data.redo.actualResponse}
+                value={data.connectionAudit.anxietyVsRealityCheck}
                 onChange={(e) =>
                   onChange((prev) => ({
                     ...prev,
-                    redo: { ...prev.redo, actualResponse: e.target.value },
+                    connectionAudit: {
+                      ...prev.connectionAudit,
+                      anxietyVsRealityCheck: e.target.value,
+                    },
                   }))
                 }
-                placeholder="Write down your reactive words, tone, or withdrawal honestly without judgment."
+                placeholder="Did my fear of 'being weird or bothersome' match reality—or did people respond warmly or neutrally?"
                 className={resizableTextareaClass}
               />
               <div className="hidden print:block print-field-value text-sm">
-                {data.redo.actualResponse || ' '}
+                {data.connectionAudit.anxietyVsRealityCheck || ' '}
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#EFF4FA] border border-[#C7D7EA] p-5 space-y-4">
-              <p className="text-xs font-bold text-[#1E3A5F]">
-                Constructive &ldquo;Redo&rdquo; Script (<em>4-Part NVC Formula</em>)
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="redo-observation"
-                    className="block text-xs font-bold text-[#1E293B]"
-                  >
-                    1. Observation (<em>When I saw/heard...</em>)
-                  </label>
-                  <textarea
-                    id="redo-observation"
-                    rows={2}
-                    value={data.redo.observation}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        redo: { ...prev.redo, observation: e.target.value },
-                      }))
-                    }
-                    placeholder="Pure video-camera facts without labels"
-                    className={resizableTextareaClass}
-                  />
-                  <div className="hidden print:block print-field-value text-sm">
-                    {data.redo.observation || ' '}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="redo-feeling"
-                    className="block text-xs font-bold text-[#1E293B]"
-                  >
-                    2. Feeling (<em>I felt...</em>)
-                  </label>
-                  <textarea
-                    id="redo-feeling"
-                    rows={2}
-                    value={data.redo.feeling}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        redo: { ...prev.redo, feeling: e.target.value },
-                      }))
-                    }
-                    placeholder="Specific emotion (e.g., anxious, unheard, unsettled)"
-                    className={resizableTextareaClass}
-                  />
-                  <div className="hidden print:block print-field-value text-sm">
-                    {data.redo.feeling || ' '}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="redo-need"
-                    className="block text-xs font-bold text-[#1E293B]"
-                  >
-                    3. Need (<em>because I value/need...</em>)
-                  </label>
-                  <textarea
-                    id="redo-need"
-                    rows={2}
-                    value={data.redo.need}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        redo: { ...prev.redo, need: e.target.value },
-                      }))
-                    }
-                    placeholder="Core human value or need (e.g., clarity, ease, mutual respect)"
-                    className={resizableTextareaClass}
-                  />
-                  <div className="hidden print:block print-field-value text-sm">
-                    {data.redo.need || ' '}
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="redo-request"
-                    className="block text-xs font-bold text-[#1E293B]"
-                  >
-                    4. Request (<em>Would you be willing to...?</em>)
-                  </label>
-                  <textarea
-                    id="redo-request"
-                    rows={2}
-                    value={data.redo.request}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        redo: { ...prev.redo, request: e.target.value },
-                      }))
-                    }
-                    placeholder="Concrete, doable request where 'no' is safe"
-                    className={resizableTextareaClass}
-                  />
-                  <div className="hidden print:block print-field-value text-sm">
-                    {data.redo.request || ' '}
-                  </div>
-                </div>
+            <div className="space-y-1.5">
+              <label
+                htmlFor="audit-boundary-cue"
+                className="block text-xs font-bold text-[#1E293B]"
+              >
+                3. Boundary &amp; Cue Calibration Review
+              </label>
+              <textarea
+                id="audit-boundary-cue"
+                rows={2}
+                value={data.connectionAudit.boundaryCueCalibration}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    connectionAudit: {
+                      ...prev.connectionAudit,
+                      boundaryCueCalibration: e.target.value,
+                    },
+                  }))
+                }
+                placeholder="Did I spot Yellow/Red cues early and exit smoothly without lingering, over-explaining, or self-deprecation?"
+                className={resizableTextareaClass}
+              />
+              <div className="hidden print:block print-field-value text-sm">
+                {data.connectionAudit.boundaryCueCalibration || ' '}
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Part C: The Weekly Script "Redo" (Dual Mode) */}
+        <section
+          aria-labelledby="weekly-part-c-heading"
+          className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-5"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-[#E2E8F0] pb-4">
+            <div className="space-y-1">
+              <div className="text-xs font-bold text-[#1E3A5F]">
+                Part C · {data.redo.mode === 'connection' ? 'Connection Rehearsal' : 'NVC Rehearsal'}
+              </div>
+              <h3 id="weekly-part-c-heading" className="text-lg font-bold text-[#0F172A]">
+                The Weekly Script &ldquo;Redo&rdquo;
+              </h3>
+              <p className="text-sm text-[#334155]">
+                {data.redo.mode === 'connection' ? (
+                  <>
+                    Pick a social or dating moment where you held back, felt awkward, or froze—and script a{' '}
+                    <strong className="font-semibold text-[#134E4A]">
+                      warm, low-pressure Connection Rehearsal
+                    </strong>{' '}
+                    with a clean open exit.
+                  </>
+                ) : (
+                  <>
+                    Choose the single most challenging or unsatisfying interaction from
+                    your week and rewrite how you would approach it using{' '}
+                    <strong className="font-semibold text-[#1E3A5F]">
+                      Nonviolent Communication
+                    </strong>
+                    .
+                  </>
+                )}
+              </p>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Select Weekly Redo mode"
+              className="no-print inline-flex items-center gap-1 p-1 rounded-lg bg-[#E2E8F0] shrink-0 self-start"
+            >
+              <button
+                type="button"
+                aria-pressed={data.redo.mode === 'conflict'}
+                onClick={() =>
+                  onChange((prev) => ({
+                    ...prev,
+                    redo: { ...prev.redo, mode: 'conflict' as RedoMode },
+                  }))
+                }
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  data.redo.mode === 'conflict'
+                    ? 'bg-white text-[#1E3A5F] shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Conflict Redo (NVC)
+              </button>
+              <button
+                type="button"
+                aria-pressed={data.redo.mode === 'connection'}
+                onClick={() =>
+                  onChange((prev) => ({
+                    ...prev,
+                    redo: { ...prev.redo, mode: 'connection' as RedoMode },
+                  }))
+                }
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                  data.redo.mode === 'connection'
+                    ? 'bg-white text-[#134E4A] shadow-xs'
+                    : 'text-[#475569] hover:text-[#0F172A]'
+                }`}
+              >
+                Connection / Flirting Rehearsal
+              </button>
+            </div>
+          </div>
+
+          {data.redo.mode === 'conflict' ? (
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="redo-context"
+                  className="block text-xs font-bold text-[#1E293B]"
+                >
+                  Context (<em>Briefly describe the situation</em>)
+                </label>
+                <textarea
+                  id="redo-context"
+                  rows={2}
+                  value={data.redo.context}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      redo: { ...prev.redo, context: e.target.value },
+                    }))
+                  }
+                  placeholder="Who was involved, when did it happen, and what was the setting?"
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.redo.context || ' '}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="redo-actual"
+                  className="block text-xs font-bold text-[#9A3412]"
+                >
+                  What I Actually Said or Did
+                </label>
+                <textarea
+                  id="redo-actual"
+                  rows={2}
+                  value={data.redo.actualResponse}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      redo: { ...prev.redo, actualResponse: e.target.value },
+                    }))
+                  }
+                  placeholder="Write down your reactive words, tone, or withdrawal honestly without judgment."
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.redo.actualResponse || ' '}
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-[#EFF4FA] border border-[#C7D7EA] p-5 space-y-4">
+                <p className="text-xs font-bold text-[#1E3A5F]">
+                  Constructive &ldquo;Redo&rdquo; Script (<em>4-Part NVC Formula</em>)
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redo-observation"
+                      className="block text-xs font-bold text-[#1E293B]"
+                    >
+                      1. Observation (<em>When I saw/heard...</em>)
+                    </label>
+                    <textarea
+                      id="redo-observation"
+                      rows={2}
+                      value={data.redo.observation}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          redo: { ...prev.redo, observation: e.target.value },
+                        }))
+                      }
+                      placeholder="Pure video-camera facts without labels"
+                      className={resizableTextareaClass}
+                    />
+                    <div className="hidden print:block print-field-value text-sm">
+                      {data.redo.observation || ' '}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redo-feeling"
+                      className="block text-xs font-bold text-[#1E293B]"
+                    >
+                      2. Feeling (<em>I felt...</em>)
+                    </label>
+                    <textarea
+                      id="redo-feeling"
+                      rows={2}
+                      value={data.redo.feeling}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          redo: { ...prev.redo, feeling: e.target.value },
+                        }))
+                      }
+                      placeholder="Specific emotion (e.g., anxious, unheard, unsettled)"
+                      className={resizableTextareaClass}
+                    />
+                    <div className="hidden print:block print-field-value text-sm">
+                      {data.redo.feeling || ' '}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redo-need"
+                      className="block text-xs font-bold text-[#1E293B]"
+                    >
+                      3. Need (<em>because I value/need...</em>)
+                    </label>
+                    <textarea
+                      id="redo-need"
+                      rows={2}
+                      value={data.redo.need}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          redo: { ...prev.redo, need: e.target.value },
+                        }))
+                      }
+                      placeholder="Core human value or need (e.g., clarity, ease, mutual respect)"
+                      className={resizableTextareaClass}
+                    />
+                    <div className="hidden print:block print-field-value text-sm">
+                      {data.redo.need || ' '}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redo-request"
+                      className="block text-xs font-bold text-[#1E293B]"
+                    >
+                      4. Request (<em>Would you be willing to...?</em>)
+                    </label>
+                    <textarea
+                      id="redo-request"
+                      rows={2}
+                      value={data.redo.request}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          redo: { ...prev.redo, request: e.target.value },
+                        }))
+                      }
+                      placeholder="Concrete, doable request where 'no' is safe"
+                      className={resizableTextareaClass}
+                    />
+                    <div className="hidden print:block print-field-value text-sm">
+                      {data.redo.request || ' '}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="redo-connection-situation"
+                  className="block text-xs font-bold text-[#1E293B]"
+                >
+                  Situation / Context (<em>Social or dating moment to rehearse</em>)
+                </label>
+                <textarea
+                  id="redo-connection-situation"
+                  rows={2}
+                  value={data.redo.connectionSituation}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      redo: { ...prev.redo, connectionSituation: e.target.value },
+                    }))
+                  }
+                  placeholder="Where were you, who was there, and what happened?"
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.redo.connectionSituation || ' '}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="redo-what-held-back"
+                  className="block text-xs font-bold text-[#9A3412]"
+                >
+                  What Actually Happened (or What Held Me Back)
+                </label>
+                <textarea
+                  id="redo-what-held-back"
+                  rows={2}
+                  value={data.redo.whatHeldMeBack}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      redo: { ...prev.redo, whatHeldMeBack: e.target.value },
+                    }))
+                  }
+                  placeholder="Did you freeze, stay in task-mode, over-explain, or talk yourself out of saying hello?"
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.redo.whatHeldMeBack || ' '}
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-[#F1F8F7] border border-[#D3E5E3] p-5 space-y-4">
+                <p className="text-xs font-bold text-[#134E4A]">
+                  Warm, Safe Connection Rehearsal (<em>Low-Stakes Catch + Open Exit</em>)
+                </p>
+
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redo-observation-appreciation"
+                      className="block text-xs font-bold text-[#1E293B]"
+                    >
+                      1. Observation-Based Opener or Appreciation
+                    </label>
+                    <textarea
+                      id="redo-observation-appreciation"
+                      rows={2}
+                      value={data.redo.observationAppreciation}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          redo: {
+                            ...prev.redo,
+                            observationAppreciation: e.target.value,
+                          },
+                        }))
+                      }
+                      placeholder="Specific, grounded observation or appreciation without pressure or flattery"
+                      className={resizableTextareaClass}
+                    />
+                    <div className="hidden print:block print-field-value text-sm">
+                      {data.redo.observationAppreciation || ' '}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="redo-playful-followup"
+                        className="block text-xs font-bold text-[#1E293B]"
+                      >
+                        2. Playful Banter / Curious Follow-Up
+                      </label>
+                      <textarea
+                        id="redo-playful-followup"
+                        rows={2}
+                        value={data.redo.playfulFollowUp}
+                        onChange={(e) =>
+                          onChange((prev) => ({
+                            ...prev,
+                            redo: { ...prev.redo, playfulFollowUp: e.target.value },
+                          }))
+                        }
+                        placeholder="One lighthearted toss or curious question about what lights them up"
+                        className={resizableTextareaClass}
+                      />
+                      <div className="hidden print:block print-field-value text-sm">
+                        {data.redo.playfulFollowUp || ' '}
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="redo-clean-exit"
+                        className="block text-xs font-bold text-[#1E293B]"
+                      >
+                        3. Clean, Open Exit (If Yellow/Red Cue)
+                      </label>
+                      <textarea
+                        id="redo-clean-exit"
+                        rows={2}
+                        value={data.redo.cleanOpenExit}
+                        onChange={(e) =>
+                          onChange((prev) => ({
+                            ...prev,
+                            redo: { ...prev.redo, cleanOpenExit: e.target.value },
+                          }))
+                        }
+                        placeholder="Simple, warm wrap-up line that leaves zero obligation and zero awkwardness"
+                        className={resizableTextareaClass}
+                      />
+                      <div className="hidden print:block print-field-value text-sm">
+                        {data.redo.cleanOpenExit || ' '}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* Part D: Weekly Evaluation Without Shame */}
