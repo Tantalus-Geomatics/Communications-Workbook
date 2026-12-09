@@ -2,21 +2,26 @@
 
 import React, { useRef, useState } from 'react';
 import {
+  AlertCircle,
+  BookmarkPlus,
+  BookMarked,
+  Check,
   FileDown,
   FileUp,
   Printer,
   RotateCcw,
-  BookMarked,
-  Check,
-  AlertCircle,
+  Target,
   X,
 } from 'lucide-react';
 import type { ImportFeedback } from './WorkbookShell';
-import type {
-  DailyLogData,
-  DailyTierEntry,
-  MicroSkillName,
-  ReciprocityCue,
+import {
+  LIFE_FOCUS_AREA_LABELS,
+  LIFE_FOCUS_AREA_SHORT_LABELS,
+  type DailyLogData,
+  type DailyTierEntry,
+  type LifeFocusArea,
+  type MicroSkillName,
+  type ReciprocityCue,
 } from '@/lib/workbook-types';
 import {
   PILLAR_1_SKILLS,
@@ -31,7 +36,10 @@ import {
 
 interface DailyPracticeFormProps {
   data: DailyLogData;
+  weeklyAccountabilities: string;
+  onWeeklyAccountabilitiesChange: (value: string) => void;
   onChange: (updater: (prev: DailyLogData) => DailyLogData) => void;
+  onSaveToHistory: () => void;
   onClear: () => void;
   isHydrated: boolean;
   desktopRefOpen: boolean;
@@ -43,6 +51,8 @@ interface DailyPracticeFormProps {
   onDismissImportFeedback: () => void;
 }
 
+const FOCUS_AREA_OPTIONS: LifeFocusArea[] = ['conflict', 'personal', 'business'];
+
 const RECIPROCITY_CUE_OPTIONS: Array<{
   value: ReciprocityCue;
   label: string;
@@ -53,38 +63,73 @@ const RECIPROCITY_CUE_OPTIONS: Array<{
   { value: 'Red', label: 'Red — Boundary/Exit' },
 ];
 
-function renderSkillOptgroups() {
-  return (
-    <>
-      <optgroup label="Pillar 1: Steadiness & Conflict">
-        {PILLAR_1_SKILLS.map((skill) => (
-          <option key={skill.id} value={skill.name}>
-            {skill.name}
-          </option>
-        ))}
-      </optgroup>
-      <optgroup label="Pillar 2: Warmth & Playful Connection">
-        {PILLAR_2_SKILLS.map((skill) => (
-          <option key={skill.id} value={skill.name}>
-            {skill.name}
-          </option>
-        ))}
-      </optgroup>
-    </>
-  );
-}
+const SCORE_1_TO_10_LABELS: Array<{ value: number; label: string }> = [
+  { value: 1, label: '1 — Very Low / Discomfort' },
+  { value: 2, label: '2 — Very Poor' },
+  { value: 3, label: '3 — Poor' },
+  { value: 4, label: '4 — Subdued / Mild Discomfort' },
+  { value: 5, label: '5 — Moderate / Neutral' },
+  { value: 6, label: '6 — Steady' },
+  { value: 7, label: '7 — Good' },
+  { value: 8, label: '8 — Strong / Comfortable' },
+  { value: 9, label: '9 — Very Strong' },
+  { value: 10, label: '10 — Optimal / Restored' },
+];
 
-const ENERGY_OPTIONS = [
-  { value: '1', label: '1 — Depleted' },
-  { value: '2', label: '2 — Very Low' },
-  { value: '3', label: '3 — Low' },
-  { value: '4', label: '4 — Subdued' },
-  { value: '5', label: '5 — Moderate' },
-  { value: '6', label: '6 — Steady' },
-  { value: '7', label: '7 — Good' },
-  { value: '8', label: '8 — Strong' },
-  { value: '9', label: '9 — Energized' },
-  { value: '10', label: '10 — Restored' },
+const ENERGY_OPTIONS: Array<{ value: number; label: string }> = [
+  { value: 1, label: '1 — Depleted' },
+  { value: 2, label: '2 — Very Low' },
+  { value: 3, label: '3 — Low' },
+  { value: 4, label: '4 — Subdued' },
+  { value: 5, label: '5 — Moderate' },
+  { value: 6, label: '6 — Steady' },
+  { value: 7, label: '7 — Good' },
+  { value: 8, label: '8 — Strong' },
+  { value: 9, label: '9 — Energized' },
+  { value: 10, label: '10 — Restored' },
+];
+
+const SCHEDULE_ANCHOR_FIELDS: Array<{
+  timeKey:
+    | 'startTime'
+    | 'lunchStartTime'
+    | 'lunchEndTime'
+    | 'hardStopTime'
+    | 'exerciseTime';
+  metKey:
+    | 'startTimeMet'
+    | 'lunchStartTimeMet'
+    | 'lunchEndTimeMet'
+    | 'hardStopTimeMet'
+    | 'exerciseTimeMet';
+  label: string;
+  id: string;
+}> = [
+  { timeKey: 'startTime', metKey: 'startTimeMet', label: 'Start Time', id: 'daily-start-time' },
+  {
+    timeKey: 'lunchStartTime',
+    metKey: 'lunchStartTimeMet',
+    label: 'Lunch Start Time',
+    id: 'daily-lunch-start',
+  },
+  {
+    timeKey: 'lunchEndTime',
+    metKey: 'lunchEndTimeMet',
+    label: 'Lunch End Time',
+    id: 'daily-lunch-end',
+  },
+  {
+    timeKey: 'hardStopTime',
+    metKey: 'hardStopTimeMet',
+    label: 'Hard Stop Time',
+    id: 'daily-hard-stop',
+  },
+  {
+    timeKey: 'exerciseTime',
+    metKey: 'exerciseTimeMet',
+    label: 'Exercise Time',
+    id: 'daily-exercise-time',
+  },
 ];
 
 const inputBaseClass =
@@ -92,9 +137,32 @@ const inputBaseClass =
 
 const resizableTextareaClass = `${inputBaseClass} print:hidden resize-y min-h-[44px] leading-relaxed`;
 
+function toggleSkillInList(
+  current: MicroSkillName[],
+  skill: MicroSkillName
+): MicroSkillName[] {
+  if (current.includes(skill)) {
+    return current.filter((item) => item !== skill);
+  }
+  return [...current, skill];
+}
+
+function toggleFocusAreaInList(
+  current: LifeFocusArea[],
+  area: LifeFocusArea
+): LifeFocusArea[] {
+  if (current.includes(area)) {
+    return current.filter((item) => item !== area);
+  }
+  return [...current, area];
+}
+
 export default function DailyPracticeForm({
   data,
+  weeklyAccountabilities,
+  onWeeklyAccountabilitiesChange,
   onChange,
+  onSaveToHistory,
   onClear,
   isHydrated,
   desktopRefOpen,
@@ -107,14 +175,15 @@ export default function DailyPracticeForm({
 }: DailyPracticeFormProps) {
   const [confirmingClear, setConfirmingClear] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+  const [savedHistoryNotice, setSavedHistoryNotice] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const progress = calculateDailyProgress(data);
 
-  const updateTierField = (
+  const updateTierField = <K extends keyof DailyTierEntry>(
     tierKey: keyof DailyLogData['tiers'],
-    field: keyof DailyTierEntry,
-    value: string
+    field: K,
+    value: DailyTierEntry[K]
   ) => {
     onChange((prev) => ({
       ...prev,
@@ -129,11 +198,21 @@ export default function DailyPracticeForm({
   };
 
   const handleDownloadMarkdown = () => {
-    const markdown = formatDailyLogToMarkdown(data);
-    const dateSlug = data.date.trim() || 'undated';
+    const markdown = formatDailyLogToMarkdown({
+      ...data,
+      weeklyAccountabilities:
+        weeklyAccountabilities || data.weeklyAccountabilities,
+    });
+    const dateSlug = data.header.date.trim() || 'undated';
     downloadMarkdownFile(`daily-practice-log-${dateSlug}.md`, markdown);
     setExportNotice('Markdown exported');
     window.setTimeout(() => setExportNotice(null), 2500);
+  };
+
+  const handleSaveHistoryClick = () => {
+    onSaveToHistory();
+    setSavedHistoryNotice(true);
+    window.setTimeout(() => setSavedHistoryNotice(false), 2500);
   };
 
   const handlePrintPdf = () => {
@@ -159,6 +238,8 @@ export default function DailyPracticeForm({
     }
   };
 
+  const activeFocusSet = new Set(data.morningRoutine.activeFocusAreas);
+
   return (
     <div className="print-container max-w-4xl mx-auto space-y-8 pb-16">
       {/* Top Page Header & Action Bar */}
@@ -167,7 +248,7 @@ export default function DailyPracticeForm({
           <div className="flex items-center gap-2 font-medium">
             <span className="font-semibold text-[#1D5C59]">Section 2</span>
             <span aria-hidden="true">·</span>
-            <span>Daily Practice &amp; Progressive Tier Log</span>
+            <span>Daily Practice, Somatic &amp; Progressive Tier Log</span>
           </div>
           <div className="no-print flex items-center gap-3 font-mono tabular-nums">
             <span className="font-medium text-[#334155]">
@@ -183,14 +264,14 @@ export default function DailyPracticeForm({
         <div className="flex flex-col gap-4">
           <div className="space-y-1.5">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0F172A]">
-              Daily Practice &amp; Tier Log
+              Daily Practice &amp; Somatic Log
             </h2>
             <p className="text-sm leading-relaxed text-[#334155] max-w-2xl">
-              Spend <strong className="font-semibold text-[#0F172A]">2 minutes in the morning</strong>{' '}
-              setting intentions and boundaries, plan{' '}
-              <em>one opportunity per tier</em>, and return for{' '}
-              <strong className="font-semibold text-[#0F172A]">8 minutes in the evening</strong>{' '}
-              for your trigger debrief.
+              Review your <strong className="font-semibold text-[#0F172A]">weekly accountabilities</strong>,
+              check sleep, nutrition &amp; schedule anchors, spend{' '}
+              <strong className="font-semibold text-[#0F172A]">2 minutes in the morning</strong>{' '}
+              setting intentions, and return for{' '}
+              <strong className="font-semibold text-[#0F172A]">8 minutes in the evening</strong>.
             </p>
           </div>
 
@@ -224,11 +305,26 @@ export default function DailyPracticeForm({
               <span>{mobileRefOpen ? 'Hide Quick Reference' : 'Quick Reference'}</span>
             </button>
 
+            <button
+              type="button"
+              onClick={handleSaveHistoryClick}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#99D5CF] bg-[#F1F8F7] px-3.5 py-2 text-xs font-semibold text-[#134E4A] hover:bg-[#E2F1EF] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D5C59]"
+            >
+              {savedHistoryNotice ? (
+                <Check className="h-3.5 w-3.5 text-[#1D5C59]" />
+              ) : (
+                <BookmarkPlus className="h-3.5 w-3.5 text-[#1D5C59]" />
+              )}
+              <span>
+                {savedHistoryNotice ? 'Saved to History' : 'Save Log to History'}
+              </span>
+            </button>
+
             <input
               ref={fileInputRef}
               type="file"
               accept=".md,.markdown,text/markdown,text/plain"
-              aria-label="Import Markdown workbook file"
+              aria-label="Import Markdown daily log file"
               onChange={handleImportFileChange}
               className="hidden"
             />
@@ -323,7 +419,7 @@ export default function DailyPracticeForm({
           <button
             type="button"
             onClick={onDismissImportFeedback}
-            aria-label="Dismiss import notification"
+            aria-label="Dismiss notification"
             className="rounded p-1 hover:bg-black/5 shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D5C59]"
           >
             <X className="h-3.5 w-3.5" />
@@ -332,26 +428,63 @@ export default function DailyPracticeForm({
       )}
 
       <form onSubmit={(e) => e.preventDefault()} className="space-y-8">
-        {/* Daily Header & Bandwidth Check-In */}
+        {/* Synced Weekly Accountabilities Card */}
+        <section
+          aria-labelledby="daily-weekly-accountabilities-heading"
+          className="print-section rounded-xl border border-[#99D5CF] bg-[#F4FAF9] p-5 sm:p-6 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Target className="h-4 w-4 text-[#1D5C59]" />
+              <h3
+                id="daily-weekly-accountabilities-heading"
+                className="text-sm font-bold text-[#134E4A]"
+              >
+                Weekly Accountabilities (Synced with 5-Min Weekly Plan)
+              </h3>
+            </div>
+            <span className="text-[11px] font-medium text-[#1D5C59]">
+              Edits sync live between Daily &amp; Weekly tabs
+            </span>
+          </div>
+          <label htmlFor="daily-weekly-accountabilities" className="sr-only">
+            Weekly Accountabilities
+          </label>
+          <textarea
+            id="daily-weekly-accountabilities"
+            rows={2}
+            value={weeklyAccountabilities}
+            onChange={(e) => onWeeklyAccountabilitiesChange(e.target.value)}
+            placeholder="Your core focus commitments for this week (e.g., 8:00 PM eating cutoff, 3x gym, open-exit invites, hold $195 topo pricing floor)..."
+            className={resizableTextareaClass}
+          />
+          <div className="hidden print:block print-field-value text-sm">
+            {weeklyAccountabilities || ' '}
+          </div>
+        </section>
+
+        {/* Daily Header, Somatic/Nutrition & Schedule Anchors */}
         <section
           aria-labelledby="daily-header-heading"
           className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-6"
         >
           <div className="border-b border-[#E2E8F0] pb-3">
             <h3 id="daily-header-heading" className="text-lg font-bold text-[#0F172A]">
-              Daily Header &amp; Bandwidth Check-In
+              Daily Header, Somatic &amp; Nutrition Check-In
             </h3>
             <p className="text-xs text-[#475569] mt-0.5">
-              <em>Tone reactivity often starts with skipped meals, low sleep, or over-booked time.</em>
+              <em>
+                Tone reactivity and GI flare-ups often trace directly to late eating cutoffs, low sleep, or missed lunch anchors.
+              </em>
             </p>
           </div>
 
-          {/* Date + Sleep & Physical State Split */}
+          {/* Date, Sleep, GI Score, Energy, Eating Cutoff & Foods */}
           <div className="space-y-4">
             <h4 className="text-xs font-bold text-[#1E3A5F]">
-              Date, Sleep &amp; Physical State
+              Date, Sleep, Digestive Comfort &amp; Nutrition Carryover
             </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label
                   htmlFor="daily-date"
@@ -362,9 +495,12 @@ export default function DailyPracticeForm({
                 <input
                   id="daily-date"
                   type="date"
-                  value={data.date}
+                  value={data.header.date}
                   onChange={(e) =>
-                    onChange((prev) => ({ ...prev, date: e.target.value }))
+                    onChange((prev) => ({
+                      ...prev,
+                      header: { ...prev.header, date: e.target.value },
+                    }))
                   }
                   className={`${inputBaseClass} font-mono tabular-nums`}
                 />
@@ -383,13 +519,53 @@ export default function DailyPracticeForm({
                   step="0.5"
                   min="0"
                   max="24"
-                  value={data.hoursSlept}
+                  value={data.header.hoursSlept}
                   onChange={(e) =>
-                    onChange((prev) => ({ ...prev, hoursSlept: e.target.value }))
+                    onChange((prev) => ({
+                      ...prev,
+                      header: { ...prev.header, hoursSlept: e.target.value },
+                    }))
                   }
                   placeholder="e.g., 7.5"
                   className={`${inputBaseClass} font-mono tabular-nums`}
                 />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="daily-digestive-score"
+                  className="block text-xs font-semibold text-[#1E293B]"
+                >
+                  Digestive Comfort (1–10)
+                </label>
+                <select
+                  id="daily-digestive-score"
+                  value={
+                    data.header.digestiveComfortScore === ''
+                      ? ''
+                      : String(data.header.digestiveComfortScore)
+                  }
+                  onChange={(e) => {
+                    const val = e.target.value
+                      ? Number.parseInt(e.target.value, 10)
+                      : '';
+                    onChange((prev) => ({
+                      ...prev,
+                      header: {
+                        ...prev.header,
+                        digestiveComfortScore: val,
+                      },
+                    }));
+                  }}
+                  className={inputBaseClass}
+                >
+                  <option value="">Select 1–10...</option>
+                  {SCORE_1_TO_10_LABELS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="space-y-1.5">
@@ -401,10 +577,20 @@ export default function DailyPracticeForm({
                 </label>
                 <select
                   id="daily-overall-energy"
-                  value={data.overallEnergy}
-                  onChange={(e) =>
-                    onChange((prev) => ({ ...prev, overallEnergy: e.target.value }))
+                  value={
+                    data.header.overallEnergy === ''
+                      ? ''
+                      : String(data.header.overallEnergy)
                   }
+                  onChange={(e) => {
+                    const val = e.target.value
+                      ? Number.parseInt(e.target.value, 10)
+                      : '';
+                    onChange((prev) => ({
+                      ...prev,
+                      header: { ...prev.header, overallEnergy: val },
+                    }));
+                  }}
                   className={inputBaseClass}
                 >
                   <option value="">Select 1–10...</option>
@@ -416,144 +602,166 @@ export default function DailyPracticeForm({
                 </select>
               </div>
 
-              <div className="space-y-1.5 sm:col-span-2 lg:col-span-4">
+              {data.header.legacyDigestiveNotes && (
+                <div className="sm:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs text-[#334155]">
+                  <span className="font-semibold text-[#0F172A]">
+                    Legacy Digestive Note (from V1/V2 log):{' '}
+                  </span>
+                  <span>{data.header.legacyDigestiveNotes}</span>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
                 <label
-                  htmlFor="daily-digestive-comfort"
+                  htmlFor="daily-eating-cutoff"
                   className="block text-xs font-semibold text-[#1E293B]"
                 >
-                  Digestive Comfort
+                  Yesterday&apos;s Eating Cut-Off Time
                 </label>
-                <textarea
-                  id="daily-digestive-comfort"
-                  rows={2}
-                  value={data.digestiveComfort}
+                <input
+                  id="daily-eating-cutoff"
+                  type="time"
+                  value={data.header.yesterdayEatingCutoffTime}
                   onChange={(e) =>
                     onChange((prev) => ({
                       ...prev,
-                      digestiveComfort: e.target.value,
+                      header: {
+                        ...prev.header,
+                        yesterdayEatingCutoffTime: e.target.value,
+                      },
                     }))
                   }
-                  placeholder="Note stomach ease, tension, hydration, or meal timing..."
+                  className={`${inputBaseClass} font-mono tabular-nums`}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="daily-yesterday-foods"
+                  className="block text-xs font-semibold text-[#1E293B]"
+                >
+                  Yesterday&apos;s Foods Eaten
+                </label>
+                <textarea
+                  id="daily-yesterday-foods"
+                  rows={2}
+                  value={data.header.yesterdayFoods}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      header: {
+                        ...prev.header,
+                        yesterdayFoods: e.target.value,
+                      },
+                    }))
+                  }
+                  placeholder="Note meals, late snacks, caffeine, dairy/trigger foods, or hydration for GI correlation..."
                   className={resizableTextareaClass}
                 />
                 <div className="hidden print:block print-field-value text-sm">
-                  {data.digestiveComfort || ' '}
+                  {data.header.yesterdayFoods || ' '}
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Workload Cap Split */}
+          {/* Workload Cap & Daily Schedule Anchors with Met Checkboxes */}
           <div className="space-y-4 pt-3 border-t border-[#E2E8F0]">
             <div>
               <h4 className="text-xs font-bold text-[#1E3A5F]">
                 Workload Cap &amp; Daily Schedule Anchors
               </h4>
               <p className="text-xs text-[#475569] mt-0.5">
-                Protect meals, movement, and a clear end-of-day cutoff.
+                Log your planned times and check off each anchor you met for your weekly adherence score.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="daily-start-time"
-                  className="block text-xs font-semibold text-[#1E293B]"
-                >
-                  Start Time
-                </label>
-                <input
-                  id="daily-start-time"
-                  type="time"
-                  value={data.startTime}
-                  onChange={(e) =>
-                    onChange((prev) => ({ ...prev, startTime: e.target.value }))
-                  }
-                  className={`${inputBaseClass} font-mono tabular-nums`}
-                />
-              </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+              {SCHEDULE_ANCHOR_FIELDS.map((anchor) => {
+                const timeValue = data.workload[anchor.timeKey];
+                const metValue = data.workload[anchor.metKey];
+                return (
+                  <div
+                    key={anchor.id}
+                    className={`rounded-lg border p-3 space-y-2 transition-colors ${
+                      metValue
+                        ? 'border-[#99D5CF] bg-[#F1F8F7]'
+                        : 'border-[#CBD5E1] bg-[#F8FAFC]'
+                    }`}
+                  >
+                    <label
+                      htmlFor={anchor.id}
+                      className="block text-xs font-semibold text-[#1E293B]"
+                    >
+                      {anchor.label}
+                    </label>
+                    <input
+                      id={anchor.id}
+                      type="time"
+                      value={timeValue}
+                      onChange={(e) =>
+                        onChange((prev) => ({
+                          ...prev,
+                          workload: {
+                            ...prev.workload,
+                            [anchor.timeKey]: e.target.value,
+                          },
+                        }))
+                      }
+                      className={`${inputBaseClass} font-mono tabular-nums`}
+                    />
+                    <label
+                      htmlFor={`${anchor.id}-met`}
+                      className="flex items-center gap-2 pt-0.5 text-xs font-medium text-[#1E293B] cursor-pointer"
+                    >
+                      <input
+                        id={`${anchor.id}-met`}
+                        type="checkbox"
+                        checked={metValue}
+                        onChange={(e) =>
+                          onChange((prev) => ({
+                            ...prev,
+                            workload: {
+                              ...prev.workload,
+                              [anchor.metKey]: e.target.checked,
+                            },
+                          }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                      />
+                      <span className={metValue ? 'font-semibold text-[#134E4A]' : ''}>
+                        Met cutoff / target
+                      </span>
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="daily-lunch-start"
-                  className="block text-xs font-semibold text-[#1E293B]"
-                >
-                  Lunch Start Time
-                </label>
-                <input
-                  id="daily-lunch-start"
-                  type="time"
-                  value={data.lunchStartTime}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      lunchStartTime: e.target.value,
-                    }))
-                  }
-                  className={`${inputBaseClass} font-mono tabular-nums`}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="daily-lunch-end"
-                  className="block text-xs font-semibold text-[#1E293B]"
-                >
-                  Lunch End Time
-                </label>
-                <input
-                  id="daily-lunch-end"
-                  type="time"
-                  value={data.lunchEndTime}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      lunchEndTime: e.target.value,
-                    }))
-                  }
-                  className={`${inputBaseClass} font-mono tabular-nums`}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="daily-hard-stop"
-                  className="block text-xs font-semibold text-[#1E293B]"
-                >
-                  Hard Stop Time
-                </label>
-                <input
-                  id="daily-hard-stop"
-                  type="time"
-                  value={data.hardStopTime}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      hardStopTime: e.target.value,
-                    }))
-                  }
-                  className={`${inputBaseClass} font-mono tabular-nums`}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="daily-exercise-time"
-                  className="block text-xs font-semibold text-[#1E293B]"
-                >
-                  Exercise Time
-                </label>
-                <input
-                  id="daily-exercise-time"
-                  type="time"
-                  value={data.exerciseTime}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      exerciseTime: e.target.value,
-                    }))
-                  }
-                  className={`${inputBaseClass} font-mono tabular-nums`}
-                />
+            <div className="space-y-1.5">
+              <label
+                htmlFor="daily-adherence-notes"
+                className="block text-xs font-semibold text-[#1E293B]"
+              >
+                Schedule &amp; Cutoff Adherence Notes
+              </label>
+              <textarea
+                id="daily-adherence-notes"
+                rows={2}
+                value={data.workload.adherenceNotes}
+                onChange={(e) =>
+                  onChange((prev) => ({
+                    ...prev,
+                    workload: {
+                      ...prev.workload,
+                      adherenceNotes: e.target.value,
+                    },
+                  }))
+                }
+                placeholder="Note what helped keep hard stop / lunch intact, or what pushed past cutoff..."
+                className={resizableTextareaClass}
+              />
+              <div className="hidden print:block print-field-value text-sm">
+                {data.workload.adherenceNotes || ' '}
               </div>
             </div>
           </div>
@@ -573,180 +781,323 @@ export default function DailyPracticeForm({
             </h3>
           </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="daily-primary-skill"
-              className="block text-xs font-bold text-[#1E293B]"
-            >
-              1. Primary Micro-Skill Focus Today
-            </label>
-            <select
-              id="daily-primary-skill"
-              value={data.primaryMicroSkillFocus}
-              onChange={(e) =>
-                onChange((prev) => ({
-                  ...prev,
-                  primaryMicroSkillFocus: e.target.value as MicroSkillName | '',
-                }))
-              }
-              className={inputBaseClass}
-            >
-              <option value="">Select a primary micro-skill focus...</option>
-              {renderSkillOptgroups()}
-            </select>
-          </div>
-
-          <div className="space-y-1.5">
-            <label
-              htmlFor="daily-target-interaction"
-              className="block text-xs font-bold text-[#1E293B]"
-            >
-              2. Specific Target Interaction
-            </label>
-            <textarea
-              id="daily-target-interaction"
-              rows={2}
-              value={data.specificTargetInteraction}
-              onChange={(e) =>
-                onChange((prev) => ({
-                  ...prev,
-                  specificTargetInteraction: e.target.value,
-                }))
-              }
-              placeholder="Which conversation or meeting today will I deliberately practice this skill in?"
-              className={resizableTextareaClass}
-            />
-            <div className="hidden print:block print-field-value text-sm">
-              {data.specificTargetInteraction || ' '}
+          {/* 1. Active Focus Areas Today */}
+          <fieldset className="space-y-2.5">
+            <legend className="text-xs font-bold text-[#1E293B]">
+              1. Active Focus Areas Today (Select all that apply)
+            </legend>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              {FOCUS_AREA_OPTIONS.map((area) => {
+                const checked = activeFocusSet.has(area);
+                return (
+                  <label
+                    key={area}
+                    htmlFor={`morning-focus-${area}`}
+                    className={`flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-xs font-semibold cursor-pointer transition-colors ${
+                      checked
+                        ? 'border-[#1D5C59] bg-[#E8F3F2] text-[#134E4A]'
+                        : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#334155] hover:border-[#94A3B8]'
+                    }`}
+                  >
+                    <input
+                      id={`morning-focus-${area}`}
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        onChange((prev) => ({
+                          ...prev,
+                          morningRoutine: {
+                            ...prev.morningRoutine,
+                            activeFocusAreas: toggleFocusAreaInList(
+                              prev.morningRoutine.activeFocusAreas,
+                              area
+                            ),
+                          },
+                        }))
+                      }
+                      className="h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                    />
+                    <span>{LIFE_FOCUS_AREA_LABELS[area]}</span>
+                  </label>
+                );
+              })}
             </div>
-          </div>
+          </fieldset>
 
+          {/* 2. Multi-Select Primary Micro-Skills */}
           <fieldset className="space-y-3">
             <legend className="text-xs font-bold text-[#1E293B]">
-              3. Boundaries to Maintain Today
+              2. Primary Micro-Skills Focus Today (Multi-select; selected skills pin to the top of Quick Reference)
             </legend>
-
-            <div className="space-y-3 pt-1">
-              <label
-                htmlFor="boundary-digital"
-                className="flex items-start gap-3 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 cursor-pointer hover:border-[#94A3B8] transition-colors"
-              >
-                <input
-                  id="boundary-digital"
-                  type="checkbox"
-                  checked={data.boundaries.digitalTexting}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      boundaries: {
-                        ...prev.boundaries,
-                        digitalTexting: e.target.checked,
-                      },
-                    }))
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
-                />
-                <span className="text-sm leading-relaxed text-[#1E293B]">
-                  <strong className="font-semibold text-[#0F172A]">
-                    Digital / Texting Boundary:{' '}
-                  </strong>
-                  Keep texts strictly logistical and warm;{' '}
-                  <em>move any sensitive or nuanced topics to voice/in-person.</em>
-                </span>
-              </label>
-
-              <label
-                htmlFor="boundary-pacing"
-                className="flex items-start gap-3 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 cursor-pointer hover:border-[#94A3B8] transition-colors"
-              >
-                <input
-                  id="boundary-pacing"
-                  type="checkbox"
-                  checked={data.boundaries.pacingBandwidth}
-                  onChange={(e) =>
-                    onChange((prev) => ({
-                      ...prev,
-                      boundaries: {
-                        ...prev.boundaries,
-                        pacingBandwidth: e.target.checked,
-                      },
-                    }))
-                  }
-                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
-                />
-                <span className="text-sm leading-relaxed text-[#1E293B]">
-                  <strong className="font-semibold text-[#0F172A]">
-                    Pacing / Bandwidth Boundary:{' '}
-                  </strong>
-                  Protect meal breaks, exercise, and solo wind-down time{' '}
-                  <em>without overcommitting.</em>
-                </span>
-              </label>
-
-              <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 space-y-2.5">
-                <label
-                  htmlFor="boundary-relational-check"
-                  className="flex items-start gap-3 cursor-pointer"
-                >
-                  <input
-                    id="boundary-relational-check"
-                    type="checkbox"
-                    checked={data.boundaries.relationalSpaceChecked}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        boundaries: {
-                          ...prev.boundaries,
-                          relationalSpaceChecked: e.target.checked,
-                        },
-                      }))
-                    }
-                    className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
-                  />
-                  <span className="text-sm font-semibold text-[#0F172A]">
-                    Relational / Space Boundary
-                  </span>
-                </label>
-                <div className="pl-7">
-                  <label htmlFor="boundary-relational-note" className="sr-only">
-                    Relational or space boundary detail
-                  </label>
-                  <textarea
-                    id="boundary-relational-note"
-                    rows={2}
-                    value={data.boundaries.relationalSpaceNote}
-                    onChange={(e) =>
-                      onChange((prev) => ({
-                        ...prev,
-                        boundaries: {
-                          ...prev.boundaries,
-                          relationalSpaceNote: e.target.value,
-                        },
-                      }))
-                    }
-                    placeholder="Write any specific personal or relational boundary you are honoring today"
-                    className={resizableTextareaClass}
-                  />
-                  <div className="hidden print:block print-field-value text-sm">
-                    {data.boundaries.relationalSpaceNote || ' '}
-                  </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#9A3412]">
+                  Pillar 1: Steadiness &amp; Conflict (Skills 1–4)
+                </p>
+                <div className="space-y-1.5">
+                  {PILLAR_1_SKILLS.map((skill) => {
+                    const checked = data.morningRoutine.primarySkills.includes(
+                      skill.name
+                    );
+                    return (
+                      <label
+                        key={skill.id}
+                        htmlFor={`morning-skill-${skill.id}`}
+                        className={`flex items-start gap-2.5 rounded-md border px-3 py-2 text-xs cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-[#1D5C59] bg-[#E8F3F2] text-[#134E4A] font-semibold'
+                            : 'border-transparent bg-white text-[#1E293B] hover:border-[#CBD5E1]'
+                        }`}
+                      >
+                        <input
+                          id={`morning-skill-${skill.id}`}
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            onChange((prev) => ({
+                              ...prev,
+                              morningRoutine: {
+                                ...prev.morningRoutine,
+                                primarySkills: toggleSkillInList(
+                                  prev.morningRoutine.primarySkills,
+                                  skill.name
+                                ),
+                              },
+                            }))
+                          }
+                          className="mt-0.5 h-3.5 w-3.5 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                        />
+                        <span>
+                          {skill.number}. {skill.name}
+                        </span>
+                      </label>
+                    );
+                  })}
                 </div>
               </div>
 
-              <label
-                htmlFor="boundary-open-exit"
-                className="flex items-start gap-3 rounded-lg border border-[#D3E5E3] bg-[#F4F9F8] p-3.5 cursor-pointer hover:border-[#99D5CF] transition-colors"
+              <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#1D5C59]">
+                  Pillar 2: Warmth, Influence &amp; Presence (Skills 5–8)
+                </p>
+                <div className="space-y-1.5">
+                  {PILLAR_2_SKILLS.map((skill) => {
+                    const checked = data.morningRoutine.primarySkills.includes(
+                      skill.name
+                    );
+                    return (
+                      <label
+                        key={skill.id}
+                        htmlFor={`morning-skill-${skill.id}`}
+                        className={`flex items-start gap-2.5 rounded-md border px-3 py-2 text-xs cursor-pointer transition-colors ${
+                          checked
+                            ? 'border-[#1D5C59] bg-[#E8F3F2] text-[#134E4A] font-semibold'
+                            : 'border-transparent bg-white text-[#1E293B] hover:border-[#CBD5E1]'
+                        }`}
+                      >
+                        <input
+                          id={`morning-skill-${skill.id}`}
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() =>
+                            onChange((prev) => ({
+                              ...prev,
+                              morningRoutine: {
+                                ...prev.morningRoutine,
+                                primarySkills: toggleSkillInList(
+                                  prev.morningRoutine.primarySkills,
+                                  skill.name
+                                ),
+                              },
+                            }))
+                          }
+                          className="mt-0.5 h-3.5 w-3.5 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                        />
+                        <span>
+                          {skill.number}. {skill.name}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </fieldset>
+
+          {/* 3. Dedicated Target Interactions across the 3 Life Focus Areas */}
+          <div className="space-y-3">
+            <h4 className="text-xs font-bold text-[#1E293B]">
+              3. Specific Target Interactions by Focus Area
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div
+                className={`space-y-1.5 rounded-lg border p-3.5 ${
+                  activeFocusSet.has('conflict')
+                    ? 'border-[#C9A39A] bg-[#FDF6F4]/60'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                }`}
               >
-                <input
-                  id="boundary-open-exit"
-                  type="checkbox"
-                  checked={data.boundaries.openExitZeroObligation}
+                <label
+                  htmlFor="daily-target-conflict"
+                  className="block text-xs font-bold text-[#9A3412]"
+                >
+                  Conflict Resolution
+                </label>
+                <textarea
+                  id="daily-target-conflict"
+                  rows={2}
+                  value={data.morningRoutine.targetInteractions.conflict}
                   onChange={(e) =>
                     onChange((prev) => ({
                       ...prev,
-                      boundaries: {
-                        ...prev.boundaries,
-                        openExitZeroObligation: e.target.checked,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        targetInteractions: {
+                          ...prev.morningRoutine.targetInteractions,
+                          conflict: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Any tense check-in, disagreement, or early 24-hr boundary conversation..."
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.morningRoutine.targetInteractions.conflict || ' '}
+                </div>
+              </div>
+
+              <div
+                className={`space-y-1.5 rounded-lg border p-3.5 ${
+                  activeFocusSet.has('personal')
+                    ? 'border-[#99D5CF] bg-[#F1F8F7]/70'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                }`}
+              >
+                <label
+                  htmlFor="daily-target-personal"
+                  className="block text-xs font-bold text-[#134E4A]"
+                >
+                  Personal &amp; Social Connections
+                </label>
+                <textarea
+                  id="daily-target-personal"
+                  rows={2}
+                  value={data.morningRoutine.targetInteractions.personal}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        targetInteractions: {
+                          ...prev.morningRoutine.targetInteractions,
+                          personal: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Friends, gym/woodshop chat, playful banter, or open-exit invite..."
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.morningRoutine.targetInteractions.personal || ' '}
+                </div>
+              </div>
+
+              <div
+                className={`space-y-1.5 rounded-lg border p-3.5 ${
+                  activeFocusSet.has('business')
+                    ? 'border-[#93B4D8] bg-[#EFF4FA]/70'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                }`}
+              >
+                <label
+                  htmlFor="daily-target-business"
+                  className="block text-xs font-bold text-[#1E3A5F]"
+                >
+                  Client &amp; Business Relationships
+                </label>
+                <textarea
+                  id="daily-target-business"
+                  rows={2}
+                  value={data.morningRoutine.targetInteractions.business}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        targetInteractions: {
+                          ...prev.morningRoutine.targetInteractions,
+                          business: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Builder call, topo pricing floor, site rapport, or schedule follow-up..."
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.morningRoutine.targetInteractions.business || ' '}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 4. Focus-Aligned Boundaries */}
+          <fieldset className="space-y-3">
+            <legend className="text-xs font-bold text-[#1E293B]">
+              4. Boundaries to Maintain Today
+            </legend>
+
+            <div className="space-y-2.5 pt-1">
+              <label
+                htmlFor="boundary-conflict-voice"
+                className="flex items-start gap-3 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 cursor-pointer hover:border-[#94A3B8] transition-colors"
+              >
+                <input
+                  id="boundary-conflict-voice"
+                  type="checkbox"
+                  checked={data.morningRoutine.boundaries.conflictPauseAndVoice}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        boundaries: {
+                          ...prev.morningRoutine.boundaries,
+                          conflictPauseAndVoice: e.target.checked,
+                        },
+                      },
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                />
+                <span className="text-sm leading-relaxed text-[#1E293B]">
+                  <strong className="font-semibold text-[#9A3412]">
+                    Conflict Resolution Boundary:{' '}
+                  </strong>
+                  Pause 3s on jaw tightness;{' '}
+                  <em>move any sensitive or nuanced topics off text to voice or in-person.</em>
+                </span>
+              </label>
+
+              <label
+                htmlFor="boundary-personal-exit"
+                className="flex items-start gap-3 rounded-lg border border-[#D3E5E3] bg-[#F4F9F8] p-3.5 cursor-pointer hover:border-[#99D5CF] transition-colors"
+              >
+                <input
+                  id="boundary-personal-exit"
+                  type="checkbox"
+                  checked={data.morningRoutine.boundaries.personalOpenExit}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        boundaries: {
+                          ...prev.morningRoutine.boundaries,
+                          personalOpenExit: e.target.checked,
+                        },
                       },
                     }))
                   }
@@ -754,12 +1105,105 @@ export default function DailyPracticeForm({
                 />
                 <span className="text-sm leading-relaxed text-[#1E293B]">
                   <strong className="font-semibold text-[#134E4A]">
-                    Open-Exit / Zero-Obligation Boundary:{' '}
+                    Personal &amp; Social Boundary:{' '}
                   </strong>
-                  Offer warmth and curiosity without expecting a specific response;{' '}
+                  Lead with other-focused curiosity &amp; names; offer an open exit and{' '}
                   <em>honor Yellow/Red cues immediately.</em>
                 </span>
               </label>
+
+              <label
+                htmlFor="boundary-business-floor"
+                className="flex items-start gap-3 rounded-lg border border-[#C7D7EA] bg-[#EFF4FA]/70 p-3.5 cursor-pointer hover:border-[#93B4D8] transition-colors"
+              >
+                <input
+                  id="boundary-business-floor"
+                  type="checkbox"
+                  checked={data.morningRoutine.boundaries.businessValueAndFloor}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        boundaries: {
+                          ...prev.morningRoutine.boundaries,
+                          businessValueAndFloor: e.target.checked,
+                        },
+                      },
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                />
+                <span className="text-sm leading-relaxed text-[#1E293B]">
+                  <strong className="font-semibold text-[#1E3A5F]">
+                    Client &amp; Business Boundary:{' '}
+                  </strong>
+                  Peer-to-peer FM DJ pace; lead with tactical empathy while{' '}
+                  <em>holding pricing &amp; scope boundaries.</em>
+                </span>
+              </label>
+
+              <label
+                htmlFor="boundary-somatic-cutoff"
+                className="flex items-start gap-3 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 cursor-pointer hover:border-[#94A3B8] transition-colors"
+              >
+                <input
+                  id="boundary-somatic-cutoff"
+                  type="checkbox"
+                  checked={data.morningRoutine.boundaries.somaticCutoffAndPace}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        boundaries: {
+                          ...prev.morningRoutine.boundaries,
+                          somaticCutoffAndPace: e.target.checked,
+                        },
+                      },
+                    }))
+                  }
+                  className="mt-0.5 h-4 w-4 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                />
+                <span className="text-sm leading-relaxed text-[#1E293B]">
+                  <strong className="font-semibold text-[#0F172A]">
+                    Somatic Bandwidth Boundary:{' '}
+                  </strong>
+                  Honor lunch, exercise, hard work stop, and evening eating cutoff{' '}
+                  <em>without overcommitting.</em>
+                </span>
+              </label>
+
+              <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 space-y-2">
+                <label
+                  htmlFor="boundary-custom-note"
+                  className="block text-xs font-bold text-[#0F172A]"
+                >
+                  Custom Boundary / Space Note
+                </label>
+                <textarea
+                  id="boundary-custom-note"
+                  rows={2}
+                  value={data.morningRoutine.boundaries.customBoundaryNote}
+                  onChange={(e) =>
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        boundaries: {
+                          ...prev.morningRoutine.boundaries,
+                          customBoundaryNote: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Write any specific personal, business, or relational boundary you are honoring today..."
+                  className={resizableTextareaClass}
+                />
+                <div className="hidden print:block print-field-value text-sm">
+                  {data.morningRoutine.boundaries.customBoundaryNote || ' '}
+                </div>
+              </div>
             </div>
           </fieldset>
         </section>
@@ -774,9 +1218,9 @@ export default function DailyPracticeForm({
               Daily Progressive Practice Across All Four Tiers
             </h3>
             <p className="text-sm text-[#334155]">
-              Identify <strong className="font-semibold text-[#0F172A]">one opportunity in each tier</strong>{' '}
-              in the morning, and return after the interaction to evaluate{' '}
-              <em>whether you achieved your desired outcome.</em>
+              Identify <strong className="font-semibold text-[#0F172A]">one opportunity in each tier</strong>,
+              tag its <strong className="font-semibold text-[#0F172A]">Focus Area</strong> and{' '}
+              <em>one or more target micro-skills</em>, then log your outcome and cue calibration.
             </p>
           </div>
 
@@ -786,7 +1230,7 @@ export default function DailyPracticeForm({
               return (
                 <div
                   key={tier.id}
-                  className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4"
+                  className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-5"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E2E8F0] pb-3">
                     <h4 className="text-base font-bold text-[#0F172A]">
@@ -797,8 +1241,91 @@ export default function DailyPracticeForm({
                     </span>
                   </div>
 
+                  {/* Focus Area Pill Selector + Multi-Select Micro-Skills */}
+                  <div className="space-y-4 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#1E293B]">
+                        Focus Area
+                      </span>
+                      <div
+                        role="group"
+                        aria-label={`${tier.shortName} focus area`}
+                        className="flex flex-wrap gap-2"
+                      >
+                        {FOCUS_AREA_OPTIONS.map((area) => {
+                          const selected = tierEntry.focusArea === area;
+                          return (
+                            <button
+                              key={area}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() =>
+                                updateTierField(
+                                  tier.id,
+                                  'focusArea',
+                                  selected ? '' : area
+                                )
+                              }
+                              className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1D5C59] ${
+                                selected
+                                  ? 'border-[#1D5C59] bg-[#1D5C59] text-white'
+                                  : 'border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F1F5F9]'
+                              }`}
+                            >
+                              {LIFE_FOCUS_AREA_SHORT_LABELS[area]}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <span className="block text-xs font-bold text-[#1E293B]">
+                        Target Micro-Skills (Multi-select)
+                      </span>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-1.5">
+                        {[...PILLAR_1_SKILLS, ...PILLAR_2_SKILLS].map((skill) => {
+                          const checked = tierEntry.targetSkills.includes(
+                            skill.name
+                          );
+                          return (
+                            <label
+                              key={skill.id}
+                              htmlFor={`${tier.id}-skill-${skill.id}`}
+                              className={`flex items-start gap-2 rounded-md border px-2.5 py-1.5 text-[11px] leading-snug cursor-pointer transition-colors ${
+                                checked
+                                  ? 'border-[#1D5C59] bg-[#E8F3F2] text-[#134E4A] font-semibold'
+                                  : 'border-[#E2E8F0] bg-white text-[#334155] hover:border-[#CBD5E1]'
+                              }`}
+                            >
+                              <input
+                                id={`${tier.id}-skill-${skill.id}`}
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() =>
+                                  updateTierField(
+                                    tier.id,
+                                    'targetSkills',
+                                    toggleSkillInList(
+                                      tierEntry.targetSkills,
+                                      skill.name
+                                    )
+                                  )
+                                }
+                                className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-[#94A3B8] text-[#1D5C59] focus:ring-[#1D5C59]"
+                              />
+                              <span>
+                                {skill.number}. {skill.name}
+                              </span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1.5 md:col-span-2">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor={`daily-${tier.id}-opportunity`}
                         className="block text-xs font-bold text-[#1E293B]"
@@ -810,7 +1337,11 @@ export default function DailyPracticeForm({
                         rows={2}
                         value={tierEntry.plannedOpportunity}
                         onChange={(e) =>
-                          updateTierField(tier.id, 'plannedOpportunity', e.target.value)
+                          updateTierField(
+                            tier.id,
+                            'plannedOpportunity',
+                            e.target.value
+                          )
                         }
                         placeholder={tier.dailyOpportunityPlaceholder}
                         className={resizableTextareaClass}
@@ -818,26 +1349,6 @@ export default function DailyPracticeForm({
                       <div className="hidden print:block print-field-value text-sm">
                         {tierEntry.plannedOpportunity || ' '}
                       </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label
-                        htmlFor={`daily-${tier.id}-skill`}
-                        className="block text-xs font-bold text-[#1E293B]"
-                      >
-                        Target Micro-Skill
-                      </label>
-                      <select
-                        id={`daily-${tier.id}-skill`}
-                        value={tierEntry.targetMicroSkill}
-                        onChange={(e) =>
-                          updateTierField(tier.id, 'targetMicroSkill', e.target.value)
-                        }
-                        className={inputBaseClass}
-                      >
-                        <option value="">Select a primary micro-skill focus...</option>
-                        {renderSkillOptgroups()}
-                      </select>
                     </div>
 
                     <div className="space-y-1.5">
@@ -872,15 +1383,15 @@ export default function DailyPracticeForm({
                       <textarea
                         id={`daily-${tier.id}-reflection`}
                         rows={2}
-                        value={tierEntry.postReflection}
+                        value={tierEntry.reflection}
                         onChange={(e) =>
-                          updateTierField(tier.id, 'postReflection', e.target.value)
+                          updateTierField(tier.id, 'reflection', e.target.value)
                         }
                         placeholder={tier.dailyReflectionPlaceholder}
                         className={resizableTextareaClass}
                       />
                       <div className="hidden print:block print-field-value text-sm">
-                        {tierEntry.postReflection || ' '}
+                        {tierEntry.reflection || ' '}
                       </div>
                     </div>
 
@@ -924,7 +1435,11 @@ export default function DailyPracticeForm({
                         rows={2}
                         value={tierEntry.safetyExitCheck}
                         onChange={(e) =>
-                          updateTierField(tier.id, 'safetyExitCheck', e.target.value)
+                          updateTierField(
+                            tier.id,
+                            'safetyExitCheck',
+                            e.target.value
+                          )
                         }
                         placeholder="Did I keep pacing unhurried, avoid over-explaining, and leave an easy exit?"
                         className={resizableTextareaClass}
@@ -1082,18 +1597,19 @@ export default function DailyPracticeForm({
                 htmlFor="debrief-behavior"
                 className="block text-xs font-bold text-[#1E293B]"
               >
-                5. My Behavior &amp; Constructive Alternative (<em>How did I respond, and what unmet need was I trying to meet?</em>)
+                5. My Behavior, Unmet Need &amp; Constructive Alternative (
+                <em>How did I respond, and what unmet need was I trying to meet?</em>)
               </label>
               <textarea
                 id="debrief-behavior"
                 rows={3}
-                value={data.eveningDebrief.behaviorAndAlternative}
+                value={data.eveningDebrief.behaviorAndNeeds}
                 onChange={(e) =>
                   onChange((prev) => ({
                     ...prev,
                     eveningDebrief: {
                       ...prev.eveningDebrief,
-                      behaviorAndAlternative: e.target.value,
+                      behaviorAndNeeds: e.target.value,
                     },
                   }))
                 }
@@ -1101,7 +1617,7 @@ export default function DailyPracticeForm({
                 className={resizableTextareaClass}
               />
               <div className="hidden print:block print-field-value text-sm">
-                {data.eveningDebrief.behaviorAndAlternative || ' '}
+                {data.eveningDebrief.behaviorAndNeeds || ' '}
               </div>
             </div>
 
@@ -1154,7 +1670,7 @@ export default function DailyPracticeForm({
                       },
                     }))
                   }
-                  placeholder="Acknowledge one moment of warm presence, curiosity, grounded humor, or respecting a cue cleanly"
+                  placeholder="Note one warm, curious, playful, or grounded interaction—or a client/peer rapport win"
                   className={resizableTextareaClass}
                 />
                 <div className="hidden print:block print-field-value text-sm">

@@ -1,5 +1,9 @@
 export type WorkbookView = 'reference' | 'daily' | 'weekly';
 
+export type LifeFocusArea = 'conflict' | 'personal' | 'business';
+
+export type FrameworkSource = 'nvc' | 'carnegie' | 'voss';
+
 export type MicroSkillName =
   | 'Somatic & Tone Catching'
   | 'Observation Without Evaluation'
@@ -12,106 +16,211 @@ export type MicroSkillName =
 
 export type ReciprocityCue = '' | 'N/A' | 'Green' | 'Yellow' | 'Red';
 
-export type RedoMode = 'conflict' | 'connection';
+export interface FocusAreaExample {
+  scenario: string;
+  reactiveDefault: string;
+  unifiedConstructive: string;
+}
+
+export interface CoreMicroSkill {
+  id: string;
+  number: number;
+  name: MicroSkillName;
+  pillar: 'conflict' | 'connection';
+  tagline: string;
+  fullHeading: string;
+  nvcPrinciple: {
+    title: string;
+    summary: string;
+  };
+  carnegiePrinciple: {
+    title: string;
+    summary: string;
+  };
+  vossTactic: {
+    title: string;
+    summary: string;
+  };
+  focusAreaExamples: Record<LifeFocusArea, FocusAreaExample[]>;
+  howToApply: string[];
+  quickCue: string;
+}
+
+export interface RealTimeLoopStep {
+  stepNumber: number;
+  title: string;
+  subtitle: string;
+  bullets: Array<{
+    label: string;
+    detail: string;
+  }>;
+}
+
+export interface PreInteractionReset {
+  title: string;
+  duration: string;
+  lead: string;
+  steps: Array<{
+    label: string;
+    detail: string;
+  }>;
+}
+
+export interface CarnegiePrincipleGroup {
+  id: string;
+  title: string;
+  items: Array<{
+    principle: string;
+    note: string;
+  }>;
+}
+
+export interface VossTacticEntry {
+  tool: string;
+  execution: string;
+  phrasingCue: string;
+}
+
+export interface SafetyReciprocityCue {
+  level: 'Green' | 'Yellow' | 'Red';
+  subtitle: string;
+  signals: string;
+  meaning: string;
+  action: string;
+}
+
+export interface PracticeTierInfo {
+  id: 'tier1' | 'tier2' | 'tier3' | 'tier4';
+  tierLabel: string;
+  shortName: string;
+  environment: string;
+  conflictFocus: string;
+  personalFocus: string;
+  businessFocus: string;
+  dailyTitle: string;
+  dailyOpportunityLabel: string;
+  dailyOpportunityPlaceholder: string;
+  dailyReflectionPlaceholder: string;
+}
+
+export interface VocabularyGroup {
+  category: string;
+  note?: string;
+  words: string[];
+}
+
+export interface FauxFeelingRow {
+  fauxFeeling: string;
+  trueFeelings: string;
+  unmetNeeds: string;
+}
+
+export interface FeelingsAndNeedsVocabulary {
+  heading: string;
+  formula: string;
+  feelingsMet: VocabularyGroup[];
+  feelingsUnmet: VocabularyGroup[];
+  fauxFeelingsIntro: string;
+  fauxFeelingsTable: FauxFeelingRow[];
+  universalNeeds: VocabularyGroup[];
+}
+
+export interface QuickReferenceData {
+  preInteractionReset: PreInteractionReset;
+  realTimeLoop: RealTimeLoopStep[];
+  carnegiePlaybook: CarnegiePrincipleGroup[];
+  vossTacticalGuide: VossTacticEntry[];
+  safetyReciprocityCues: SafetyReciprocityCue[];
+  practiceTiers: PracticeTierInfo[];
+  feelingsAndNeeds: FeelingsAndNeedsVocabulary;
+}
 
 export interface DailyTierEntry {
+  focusArea: LifeFocusArea | '';
+  targetSkills: MicroSkillName[];
   plannedOpportunity: string;
-  targetMicroSkill: MicroSkillName | '';
   desiredOutcome: string;
-  postReflection: string;
+  reflection: string;
   cueRead: ReciprocityCue;
   safetyExitCheck: string;
 }
 
-export interface DailyLogData {
+export interface DailyLogHeader {
   date: string;
   hoursSlept: string;
-  digestiveComfort: string;
-  overallEnergy: string;
+  digestiveComfortScore: number | '';
+  legacyDigestiveNotes?: string;
+  yesterdayEatingCutoffTime: string;
+  yesterdayFoods: string;
+  overallEnergy: number | '';
+}
+
+export interface DailyWorkloadAnchors {
   startTime: string;
+  startTimeMet: boolean;
   lunchStartTime: string;
+  lunchStartTimeMet: boolean;
   lunchEndTime: string;
+  lunchEndTimeMet: boolean;
   hardStopTime: string;
+  hardStopTimeMet: boolean;
   exerciseTime: string;
-  primaryMicroSkillFocus: MicroSkillName | '';
-  specificTargetInteraction: string;
-  boundaries: {
-    digitalTexting: boolean;
-    pacingBandwidth: boolean;
-    relationalSpaceChecked: boolean;
-    relationalSpaceNote: string;
-    openExitZeroObligation: boolean;
+  exerciseTimeMet: boolean;
+  adherenceNotes: string;
+}
+
+export interface DailyMorningRoutine {
+  activeFocusAreas: LifeFocusArea[];
+  primarySkills: MicroSkillName[];
+  targetInteractions: {
+    conflict: string;
+    personal: string;
+    business: string;
   };
+  boundaries: {
+    conflictPauseAndVoice: boolean;
+    personalOpenExit: boolean;
+    businessValueAndFloor: boolean;
+    somaticCutoffAndPace: boolean;
+    customBoundaryNote: string;
+  };
+}
+
+export interface DailyEveningDebrief {
+  trigger: string;
+  thoughts: string;
+  emotions: string;
+  physicalSensations: string;
+  behaviorAndNeeds: string;
+  quietWin: string;
+  positiveConnectionWin: string;
+}
+
+export interface DailyLogData {
+  weeklyAccountabilities: string;
+  header: DailyLogHeader;
+  workload: DailyWorkloadAnchors;
+  morningRoutine: DailyMorningRoutine;
   tiers: {
     tier1: DailyTierEntry;
     tier2: DailyTierEntry;
     tier3: DailyTierEntry;
     tier4: DailyTierEntry;
   };
-  eveningDebrief: {
-    trigger: string;
-    thoughts: string;
-    emotions: string;
-    physicalSensations: string;
-    behaviorAndAlternative: string;
-    quietWin: string;
-    positiveConnectionWin: string;
-  };
+  eveningDebrief: DailyEveningDebrief;
 }
 
-export type OutcomeStatus = '' | 'Yes' | 'Partial' | 'No';
-
-export interface WeeklyTierEntry {
-  plannedOpportunities: string;
-  targetSkill: MicroSkillName | '';
-  desiredGoal: string;
-  outcomeAchieved: OutcomeStatus;
-  reflection: string;
-}
-
-export interface WeeklyCalibrationData {
+export interface WeeklyReviewPlan {
   weekOf: string;
-  primaryWeeklyTheme: MicroSkillName | '';
-  tiers: {
-    tier1: WeeklyTierEntry;
-    tier2: WeeklyTierEntry;
-    tier3: WeeklyTierEntry;
-    tier4: WeeklyTierEntry;
-  };
-  audit: {
-    recurringTriggers: string;
-    somaticBandwidthCorrelation: string;
-    unspokenDiscomforts: string;
-  };
-  connectionAudit: {
-    easiestPositiveInteractions: string;
-    anxietyVsRealityCheck: string;
-    boundaryCueCalibration: string;
-  };
-  redo: {
-    mode: RedoMode;
-    context: string;
-    actualResponse: string;
-    observation: string;
-    feeling: string;
-    need: string;
-    request: string;
-    connectionSituation: string;
-    whatHeldMeBack: string;
-    observationAppreciation: string;
-    playfulFollowUp: string;
-    cleanOpenExit: string;
-  };
-  evaluation: {
-    steadinessMoment1: string;
-    steadinessMoment2: string;
-    steadinessMoment3: string;
-    concreteAdjustment: string;
-    selfEmpathyStatement: string;
-  };
+  somaticNutritionTakeaway: string;
+  communicationWinsAndFriction: string;
+  prioritySkillsNextWeek: MicroSkillName[];
+  coreAccountabilities: string;
 }
 
-export const VALID_SKILLS: ReadonlySet<string> = new Set([
+export type AnalyticsDateRange = '7d' | '14d' | '30d' | 'all';
+
+export const ALL_MICRO_SKILL_NAMES: MicroSkillName[] = [
   'Somatic & Tone Catching',
   'Observation Without Evaluation',
   'Empathy Before Education',
@@ -120,7 +229,27 @@ export const VALID_SKILLS: ReadonlySet<string> = new Set([
   'Observation-Based Appreciation',
   'Playful Banter With an Open Exit',
   'Grounded Confidence',
+];
+
+export const VALID_SKILLS: ReadonlySet<string> = new Set(ALL_MICRO_SKILL_NAMES);
+
+export const VALID_FOCUS_AREAS: ReadonlySet<string> = new Set<LifeFocusArea>([
+  'conflict',
+  'personal',
+  'business',
 ]);
+
+export const LIFE_FOCUS_AREA_LABELS: Record<LifeFocusArea, string> = {
+  conflict: 'Conflict Resolution',
+  personal: 'Personal & Social Connections',
+  business: 'Client & Business Relationships',
+};
+
+export const LIFE_FOCUS_AREA_SHORT_LABELS: Record<LifeFocusArea, string> = {
+  conflict: 'Conflict',
+  personal: 'Personal & Social',
+  business: 'Client & Business',
+};
 
 export function coerceSkill(value: unknown): MicroSkillName | '' {
   if (typeof value !== 'string') return '';
@@ -128,8 +257,96 @@ export function coerceSkill(value: unknown): MicroSkillName | '' {
   if (VALID_SKILLS.has(trimmed)) {
     return trimmed as MicroSkillName;
   }
-  if (trimmed === 'Grounded Confidence (No Shame Spirals)') {
+  const normalized = trimmed.toLowerCase();
+  if (
+    normalized === 'grounded confidence (no shame spirals)' ||
+    normalized.startsWith('skill 8:')
+  ) {
     return 'Grounded Confidence';
+  }
+  if (normalized === 'somatic & tone catching (the circuit breaker)') {
+    return 'Somatic & Tone Catching';
+  }
+  if (
+    normalized === 'early, vulnerable expression (requests over demands)' ||
+    normalized === 'early, vulnerable expression'
+  ) {
+    return 'Early Vulnerable Expression';
+  }
+  return '';
+}
+
+export function coerceSkillList(value: unknown): MicroSkillName[] {
+  if (Array.isArray(value)) {
+    const seen = new Set<MicroSkillName>();
+    for (const item of value) {
+      const coerced = coerceSkill(item);
+      if (coerced) seen.add(coerced);
+    }
+    return Array.from(seen);
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    const single = coerceSkill(trimmed);
+    if (single) return [single];
+    const parts = trimmed.split(/[,;]+/);
+    const seen = new Set<MicroSkillName>();
+    for (const part of parts) {
+      const coerced = coerceSkill(part);
+      if (coerced) seen.add(coerced);
+    }
+    return Array.from(seen);
+  }
+  return [];
+}
+
+export function coerceFocusArea(value: unknown): LifeFocusArea | '' {
+  if (typeof value !== 'string') return '';
+  const trimmed = value.trim().toLowerCase();
+  if (VALID_FOCUS_AREAS.has(trimmed)) {
+    return trimmed as LifeFocusArea;
+  }
+  if (trimmed.includes('conflict')) return 'conflict';
+  if (trimmed.includes('personal') || trimmed.includes('social')) return 'personal';
+  if (trimmed.includes('business') || trimmed.includes('client')) return 'business';
+  return '';
+}
+
+export function coerceFocusAreaList(value: unknown): LifeFocusArea[] {
+  if (Array.isArray(value)) {
+    const seen = new Set<LifeFocusArea>();
+    for (const item of value) {
+      const coerced = coerceFocusArea(item);
+      if (coerced) seen.add(coerced);
+    }
+    return Array.from(seen);
+  }
+  if (typeof value === 'string') {
+    const parts = value.split(/[,;|]+/);
+    const seen = new Set<LifeFocusArea>();
+    for (const part of parts) {
+      const coerced = coerceFocusArea(part);
+      if (coerced) seen.add(coerced);
+    }
+    return Array.from(seen);
+  }
+  return [];
+}
+
+export function coerceScore1To10(value: unknown): number | '' {
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return '';
+    const rounded = Math.round(value);
+    return rounded >= 1 && rounded <= 10 ? rounded : '';
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    const match = trimmed.match(/^(\d{1,2})(?:\s*\/\s*10)?$/);
+    if (!match) return '';
+    const num = Number.parseInt(match[1], 10);
+    return num >= 1 && num <= 10 ? num : '';
   }
   return '';
 }
@@ -163,268 +380,339 @@ export function getWeekStartIsoDate(): string {
   return `${year}-${month}-${day}`;
 }
 
-export function createDefaultDailyLog(dateStr = ''): DailyLogData {
-  const emptyTier = (): DailyTierEntry => ({
+export function createDefaultDailyTier(): DailyTierEntry {
+  return {
+    focusArea: '',
+    targetSkills: [],
     plannedOpportunity: '',
-    targetMicroSkill: '',
     desiredOutcome: '',
-    postReflection: '',
+    reflection: '',
     cueRead: '',
     safetyExitCheck: '',
-  });
+  };
+}
 
+export function createDefaultDailyLog(dateStr = ''): DailyLogData {
   return {
-    date: dateStr,
-    hoursSlept: '',
-    digestiveComfort: '',
-    overallEnergy: '',
-    startTime: '',
-    lunchStartTime: '',
-    lunchEndTime: '',
-    hardStopTime: '',
-    exerciseTime: '',
-    primaryMicroSkillFocus: '',
-    specificTargetInteraction: '',
-    boundaries: {
-      digitalTexting: false,
-      pacingBandwidth: false,
-      relationalSpaceChecked: false,
-      relationalSpaceNote: '',
-      openExitZeroObligation: false,
+    weeklyAccountabilities: '',
+    header: {
+      date: dateStr,
+      hoursSlept: '',
+      digestiveComfortScore: '',
+      yesterdayEatingCutoffTime: '',
+      yesterdayFoods: '',
+      overallEnergy: '',
+    },
+    workload: {
+      startTime: '',
+      startTimeMet: false,
+      lunchStartTime: '',
+      lunchStartTimeMet: false,
+      lunchEndTime: '',
+      lunchEndTimeMet: false,
+      hardStopTime: '',
+      hardStopTimeMet: false,
+      exerciseTime: '',
+      exerciseTimeMet: false,
+      adherenceNotes: '',
+    },
+    morningRoutine: {
+      activeFocusAreas: [],
+      primarySkills: [],
+      targetInteractions: {
+        conflict: '',
+        personal: '',
+        business: '',
+      },
+      boundaries: {
+        conflictPauseAndVoice: false,
+        personalOpenExit: false,
+        businessValueAndFloor: false,
+        somaticCutoffAndPace: false,
+        customBoundaryNote: '',
+      },
     },
     tiers: {
-      tier1: emptyTier(),
-      tier2: emptyTier(),
-      tier3: emptyTier(),
-      tier4: emptyTier(),
+      tier1: createDefaultDailyTier(),
+      tier2: createDefaultDailyTier(),
+      tier3: createDefaultDailyTier(),
+      tier4: createDefaultDailyTier(),
     },
     eveningDebrief: {
       trigger: '',
       thoughts: '',
       emotions: '',
       physicalSensations: '',
-      behaviorAndAlternative: '',
+      behaviorAndNeeds: '',
       quietWin: '',
       positiveConnectionWin: '',
     },
   };
 }
 
-export function normalizeDailyLog(raw: Partial<DailyLogData> | null | undefined): DailyLogData {
+export function normalizeDailyLog(raw: unknown): DailyLogData {
   const base = createDefaultDailyLog('');
   if (!raw || typeof raw !== 'object') return base;
+  const obj = raw as Record<string, unknown>;
 
-  const normalizeTier = (t: Partial<DailyTierEntry> | undefined): DailyTierEntry => ({
-    plannedOpportunity: typeof t?.plannedOpportunity === 'string' ? t.plannedOpportunity : '',
-    targetMicroSkill: coerceSkill(t?.targetMicroSkill),
-    desiredOutcome: typeof t?.desiredOutcome === 'string' ? t.desiredOutcome : '',
-    postReflection: typeof t?.postReflection === 'string' ? t.postReflection : '',
-    cueRead: coerceReciprocityCue(t?.cueRead),
-    safetyExitCheck: typeof t?.safetyExitCheck === 'string' ? t.safetyExitCheck : '',
-  });
+  const rawHeader =
+    obj.header && typeof obj.header === 'object'
+      ? (obj.header as Record<string, unknown>)
+      : null;
+
+  const rawDigestiveLegacy =
+    typeof obj.digestiveComfort === 'string' ? obj.digestiveComfort.trim() : '';
+  const coercedScoreFromHeader = rawHeader
+    ? coerceScore1To10(rawHeader.digestiveComfortScore)
+    : coerceScore1To10(rawDigestiveLegacy);
+
+  const legacyDigestiveNotes =
+    rawHeader && typeof rawHeader.legacyDigestiveNotes === 'string'
+      ? rawHeader.legacyDigestiveNotes
+      : !rawHeader && rawDigestiveLegacy && coercedScoreFromHeader === ''
+        ? rawDigestiveLegacy
+        : undefined;
+
+  const header: DailyLogHeader = {
+    date:
+      rawHeader && typeof rawHeader.date === 'string'
+        ? rawHeader.date
+        : typeof obj.date === 'string'
+          ? obj.date
+          : '',
+    hoursSlept:
+      rawHeader && typeof rawHeader.hoursSlept === 'string'
+        ? rawHeader.hoursSlept
+        : typeof obj.hoursSlept === 'string'
+          ? obj.hoursSlept
+          : '',
+    digestiveComfortScore: coercedScoreFromHeader,
+    ...(legacyDigestiveNotes ? { legacyDigestiveNotes } : {}),
+    yesterdayEatingCutoffTime:
+      rawHeader && typeof rawHeader.yesterdayEatingCutoffTime === 'string'
+        ? rawHeader.yesterdayEatingCutoffTime
+        : '',
+    yesterdayFoods:
+      rawHeader && typeof rawHeader.yesterdayFoods === 'string'
+        ? rawHeader.yesterdayFoods
+        : '',
+    overallEnergy: rawHeader
+      ? coerceScore1To10(rawHeader.overallEnergy)
+      : coerceScore1To10(obj.overallEnergy),
+  };
+
+  const rawWorkload =
+    obj.workload && typeof obj.workload === 'object'
+      ? (obj.workload as Record<string, unknown>)
+      : null;
+
+  const workload: DailyWorkloadAnchors = {
+    startTime:
+      rawWorkload && typeof rawWorkload.startTime === 'string'
+        ? rawWorkload.startTime
+        : typeof obj.startTime === 'string'
+          ? obj.startTime
+          : '',
+    startTimeMet: rawWorkload ? Boolean(rawWorkload.startTimeMet) : false,
+    lunchStartTime:
+      rawWorkload && typeof rawWorkload.lunchStartTime === 'string'
+        ? rawWorkload.lunchStartTime
+        : typeof obj.lunchStartTime === 'string'
+          ? obj.lunchStartTime
+          : '',
+    lunchStartTimeMet: rawWorkload ? Boolean(rawWorkload.lunchStartTimeMet) : false,
+    lunchEndTime:
+      rawWorkload && typeof rawWorkload.lunchEndTime === 'string'
+        ? rawWorkload.lunchEndTime
+        : typeof obj.lunchEndTime === 'string'
+          ? obj.lunchEndTime
+          : '',
+    lunchEndTimeMet: rawWorkload ? Boolean(rawWorkload.lunchEndTimeMet) : false,
+    hardStopTime:
+      rawWorkload && typeof rawWorkload.hardStopTime === 'string'
+        ? rawWorkload.hardStopTime
+        : typeof obj.hardStopTime === 'string'
+          ? obj.hardStopTime
+          : '',
+    hardStopTimeMet: rawWorkload ? Boolean(rawWorkload.hardStopTimeMet) : false,
+    exerciseTime:
+      rawWorkload && typeof rawWorkload.exerciseTime === 'string'
+        ? rawWorkload.exerciseTime
+        : typeof obj.exerciseTime === 'string'
+          ? obj.exerciseTime
+          : '',
+    exerciseTimeMet: rawWorkload ? Boolean(rawWorkload.exerciseTimeMet) : false,
+    adherenceNotes:
+      rawWorkload && typeof rawWorkload.adherenceNotes === 'string'
+        ? rawWorkload.adherenceNotes
+        : '',
+  };
+
+  const rawMorning =
+    obj.morningRoutine && typeof obj.morningRoutine === 'object'
+      ? (obj.morningRoutine as Record<string, unknown>)
+      : null;
+
+  const rawBoundaries =
+    rawMorning && rawMorning.boundaries && typeof rawMorning.boundaries === 'object'
+      ? (rawMorning.boundaries as Record<string, unknown>)
+      : obj.boundaries && typeof obj.boundaries === 'object'
+        ? (obj.boundaries as Record<string, unknown>)
+        : null;
+
+  const rawTargetInteractions =
+    rawMorning &&
+    rawMorning.targetInteractions &&
+    typeof rawMorning.targetInteractions === 'object'
+      ? (rawMorning.targetInteractions as Record<string, unknown>)
+      : null;
+
+  const legacyTargetInteraction =
+    typeof obj.specificTargetInteraction === 'string' ? obj.specificTargetInteraction : '';
+
+  const morningRoutine: DailyMorningRoutine = {
+    activeFocusAreas: rawMorning
+      ? coerceFocusAreaList(rawMorning.activeFocusAreas)
+      : [],
+    primarySkills: rawMorning
+      ? coerceSkillList(rawMorning.primarySkills)
+      : coerceSkillList(obj.primaryMicroSkillFocus),
+    targetInteractions: {
+      conflict:
+        rawTargetInteractions && typeof rawTargetInteractions.conflict === 'string'
+          ? rawTargetInteractions.conflict
+          : '',
+      personal:
+        rawTargetInteractions && typeof rawTargetInteractions.personal === 'string'
+          ? rawTargetInteractions.personal
+          : legacyTargetInteraction,
+      business:
+        rawTargetInteractions && typeof rawTargetInteractions.business === 'string'
+          ? rawTargetInteractions.business
+          : '',
+    },
+    boundaries: {
+      conflictPauseAndVoice: rawBoundaries
+        ? Boolean(
+            rawBoundaries.conflictPauseAndVoice ?? rawBoundaries.digitalTexting
+          )
+        : false,
+      personalOpenExit: rawBoundaries
+        ? Boolean(
+            rawBoundaries.personalOpenExit ?? rawBoundaries.openExitZeroObligation
+          )
+        : false,
+      businessValueAndFloor: rawBoundaries
+        ? Boolean(rawBoundaries.businessValueAndFloor)
+        : false,
+      somaticCutoffAndPace: rawBoundaries
+        ? Boolean(
+            rawBoundaries.somaticCutoffAndPace ?? rawBoundaries.pacingBandwidth
+          )
+        : false,
+      customBoundaryNote: rawBoundaries
+        ? typeof rawBoundaries.customBoundaryNote === 'string'
+          ? rawBoundaries.customBoundaryNote
+          : typeof rawBoundaries.relationalSpaceNote === 'string'
+            ? rawBoundaries.relationalSpaceNote
+            : ''
+        : '',
+    },
+  };
+
+  const rawTiers =
+    obj.tiers && typeof obj.tiers === 'object'
+      ? (obj.tiers as Record<string, unknown>)
+      : {};
+
+  const normalizeTier = (rawTier: unknown): DailyTierEntry => {
+    if (!rawTier || typeof rawTier !== 'object') return createDefaultDailyTier();
+    const t = rawTier as Record<string, unknown>;
+    return {
+      focusArea: coerceFocusArea(t.focusArea),
+      targetSkills: coerceSkillList(t.targetSkills ?? t.targetMicroSkill),
+      plannedOpportunity:
+        typeof t.plannedOpportunity === 'string' ? t.plannedOpportunity : '',
+      desiredOutcome: typeof t.desiredOutcome === 'string' ? t.desiredOutcome : '',
+      reflection:
+        typeof t.reflection === 'string'
+          ? t.reflection
+          : typeof t.postReflection === 'string'
+            ? t.postReflection
+            : '',
+      cueRead: coerceReciprocityCue(t.cueRead),
+      safetyExitCheck: typeof t.safetyExitCheck === 'string' ? t.safetyExitCheck : '',
+    };
+  };
+
+  const rawDebrief =
+    obj.eveningDebrief && typeof obj.eveningDebrief === 'object'
+      ? (obj.eveningDebrief as Record<string, unknown>)
+      : {};
+
+  const eveningDebrief: DailyEveningDebrief = {
+    trigger: typeof rawDebrief.trigger === 'string' ? rawDebrief.trigger : '',
+    thoughts: typeof rawDebrief.thoughts === 'string' ? rawDebrief.thoughts : '',
+    emotions: typeof rawDebrief.emotions === 'string' ? rawDebrief.emotions : '',
+    physicalSensations:
+      typeof rawDebrief.physicalSensations === 'string'
+        ? rawDebrief.physicalSensations
+        : '',
+    behaviorAndNeeds:
+      typeof rawDebrief.behaviorAndNeeds === 'string'
+        ? rawDebrief.behaviorAndNeeds
+        : typeof rawDebrief.behaviorAndAlternative === 'string'
+          ? rawDebrief.behaviorAndAlternative
+          : '',
+    quietWin: typeof rawDebrief.quietWin === 'string' ? rawDebrief.quietWin : '',
+    positiveConnectionWin:
+      typeof rawDebrief.positiveConnectionWin === 'string'
+        ? rawDebrief.positiveConnectionWin
+        : '',
+  };
 
   return {
-    date: typeof raw.date === 'string' ? raw.date : base.date,
-    hoursSlept: typeof raw.hoursSlept === 'string' ? raw.hoursSlept : '',
-    digestiveComfort: typeof raw.digestiveComfort === 'string' ? raw.digestiveComfort : '',
-    overallEnergy: typeof raw.overallEnergy === 'string' ? raw.overallEnergy : '',
-    startTime: typeof raw.startTime === 'string' ? raw.startTime : '',
-    lunchStartTime: typeof raw.lunchStartTime === 'string' ? raw.lunchStartTime : '',
-    lunchEndTime: typeof raw.lunchEndTime === 'string' ? raw.lunchEndTime : '',
-    hardStopTime: typeof raw.hardStopTime === 'string' ? raw.hardStopTime : '',
-    exerciseTime: typeof raw.exerciseTime === 'string' ? raw.exerciseTime : '',
-    primaryMicroSkillFocus: coerceSkill(raw.primaryMicroSkillFocus),
-    specificTargetInteraction:
-      typeof raw.specificTargetInteraction === 'string' ? raw.specificTargetInteraction : '',
-    boundaries: {
-      digitalTexting: Boolean(raw.boundaries?.digitalTexting),
-      pacingBandwidth: Boolean(raw.boundaries?.pacingBandwidth),
-      relationalSpaceChecked: Boolean(raw.boundaries?.relationalSpaceChecked),
-      relationalSpaceNote:
-        typeof raw.boundaries?.relationalSpaceNote === 'string'
-          ? raw.boundaries.relationalSpaceNote
-          : '',
-      openExitZeroObligation: Boolean(raw.boundaries?.openExitZeroObligation),
-    },
+    weeklyAccountabilities:
+      typeof obj.weeklyAccountabilities === 'string' ? obj.weeklyAccountabilities : '',
+    header,
+    workload,
+    morningRoutine,
     tiers: {
-      tier1: normalizeTier(raw.tiers?.tier1),
-      tier2: normalizeTier(raw.tiers?.tier2),
-      tier3: normalizeTier(raw.tiers?.tier3),
-      tier4: normalizeTier(raw.tiers?.tier4),
+      tier1: normalizeTier(rawTiers.tier1),
+      tier2: normalizeTier(rawTiers.tier2),
+      tier3: normalizeTier(rawTiers.tier3),
+      tier4: normalizeTier(rawTiers.tier4),
     },
-    eveningDebrief: {
-      trigger: typeof raw.eveningDebrief?.trigger === 'string' ? raw.eveningDebrief.trigger : '',
-      thoughts: typeof raw.eveningDebrief?.thoughts === 'string' ? raw.eveningDebrief.thoughts : '',
-      emotions: typeof raw.eveningDebrief?.emotions === 'string' ? raw.eveningDebrief.emotions : '',
-      physicalSensations:
-        typeof raw.eveningDebrief?.physicalSensations === 'string'
-          ? raw.eveningDebrief.physicalSensations
-          : '',
-      behaviorAndAlternative:
-        typeof raw.eveningDebrief?.behaviorAndAlternative === 'string'
-          ? raw.eveningDebrief.behaviorAndAlternative
-          : '',
-      quietWin: typeof raw.eveningDebrief?.quietWin === 'string' ? raw.eveningDebrief.quietWin : '',
-      positiveConnectionWin:
-        typeof raw.eveningDebrief?.positiveConnectionWin === 'string'
-          ? raw.eveningDebrief.positiveConnectionWin
-          : '',
-    },
+    eveningDebrief,
   };
 }
 
-export function createDefaultWeeklyCalibration(weekOfStr = ''): WeeklyCalibrationData {
-  const emptyTier = (): WeeklyTierEntry => ({
-    plannedOpportunities: '',
-    targetSkill: '',
-    desiredGoal: '',
-    outcomeAchieved: '',
-    reflection: '',
-  });
-
+export function createDefaultWeeklyReviewPlan(weekOfStr = ''): WeeklyReviewPlan {
   return {
     weekOf: weekOfStr,
-    primaryWeeklyTheme: '',
-    tiers: {
-      tier1: emptyTier(),
-      tier2: emptyTier(),
-      tier3: emptyTier(),
-      tier4: emptyTier(),
-    },
-    audit: {
-      recurringTriggers: '',
-      somaticBandwidthCorrelation: '',
-      unspokenDiscomforts: '',
-    },
-    connectionAudit: {
-      easiestPositiveInteractions: '',
-      anxietyVsRealityCheck: '',
-      boundaryCueCalibration: '',
-    },
-    redo: {
-      mode: 'conflict',
-      context: '',
-      actualResponse: '',
-      observation: '',
-      feeling: '',
-      need: '',
-      request: '',
-      connectionSituation: '',
-      whatHeldMeBack: '',
-      observationAppreciation: '',
-      playfulFollowUp: '',
-      cleanOpenExit: '',
-    },
-    evaluation: {
-      steadinessMoment1: '',
-      steadinessMoment2: '',
-      steadinessMoment3: '',
-      concreteAdjustment: '',
-      selfEmpathyStatement: '',
-    },
+    somaticNutritionTakeaway: '',
+    communicationWinsAndFriction: '',
+    prioritySkillsNextWeek: [],
+    coreAccountabilities: '',
   };
 }
 
-export function normalizeWeeklyCalibration(
-  raw: Partial<WeeklyCalibrationData> | null | undefined
-): WeeklyCalibrationData {
-  const base = createDefaultWeeklyCalibration('');
+export function normalizeWeeklyReviewPlan(raw: unknown): WeeklyReviewPlan {
+  const base = createDefaultWeeklyReviewPlan('');
   if (!raw || typeof raw !== 'object') return base;
-
-  const normalizeTier = (t: Partial<WeeklyTierEntry> | undefined): WeeklyTierEntry => ({
-    plannedOpportunities:
-      typeof t?.plannedOpportunities === 'string' ? t.plannedOpportunities : '',
-    targetSkill: coerceSkill(t?.targetSkill),
-    desiredGoal: typeof t?.desiredGoal === 'string' ? t.desiredGoal : '',
-    outcomeAchieved:
-      t?.outcomeAchieved === 'Yes' ||
-      t?.outcomeAchieved === 'Partial' ||
-      t?.outcomeAchieved === 'No'
-        ? t.outcomeAchieved
-        : '',
-    reflection: typeof t?.reflection === 'string' ? t.reflection : '',
-  });
-
-  const redoMode: RedoMode = raw.redo?.mode === 'connection' ? 'connection' : 'conflict';
-
+  const obj = raw as Record<string, unknown>;
   return {
-    weekOf: typeof raw.weekOf === 'string' ? raw.weekOf : base.weekOf,
-    primaryWeeklyTheme: coerceSkill(raw.primaryWeeklyTheme),
-    tiers: {
-      tier1: normalizeTier(raw.tiers?.tier1),
-      tier2: normalizeTier(raw.tiers?.tier2),
-      tier3: normalizeTier(raw.tiers?.tier3),
-      tier4: normalizeTier(raw.tiers?.tier4),
-    },
-    audit: {
-      recurringTriggers:
-        typeof raw.audit?.recurringTriggers === 'string' ? raw.audit.recurringTriggers : '',
-      somaticBandwidthCorrelation:
-        typeof raw.audit?.somaticBandwidthCorrelation === 'string'
-          ? raw.audit.somaticBandwidthCorrelation
-          : '',
-      unspokenDiscomforts:
-        typeof raw.audit?.unspokenDiscomforts === 'string'
-          ? raw.audit.unspokenDiscomforts
-          : '',
-    },
-    connectionAudit: {
-      easiestPositiveInteractions:
-        typeof raw.connectionAudit?.easiestPositiveInteractions === 'string'
-          ? raw.connectionAudit.easiestPositiveInteractions
-          : '',
-      anxietyVsRealityCheck:
-        typeof raw.connectionAudit?.anxietyVsRealityCheck === 'string'
-          ? raw.connectionAudit.anxietyVsRealityCheck
-          : '',
-      boundaryCueCalibration:
-        typeof raw.connectionAudit?.boundaryCueCalibration === 'string'
-          ? raw.connectionAudit.boundaryCueCalibration
-          : '',
-    },
-    redo: {
-      mode: redoMode,
-      context: typeof raw.redo?.context === 'string' ? raw.redo.context : '',
-      actualResponse:
-        typeof raw.redo?.actualResponse === 'string' ? raw.redo.actualResponse : '',
-      observation: typeof raw.redo?.observation === 'string' ? raw.redo.observation : '',
-      feeling: typeof raw.redo?.feeling === 'string' ? raw.redo.feeling : '',
-      need: typeof raw.redo?.need === 'string' ? raw.redo.need : '',
-      request: typeof raw.redo?.request === 'string' ? raw.redo.request : '',
-      connectionSituation:
-        typeof raw.redo?.connectionSituation === 'string' ? raw.redo.connectionSituation : '',
-      whatHeldMeBack:
-        typeof raw.redo?.whatHeldMeBack === 'string' ? raw.redo.whatHeldMeBack : '',
-      observationAppreciation:
-        typeof raw.redo?.observationAppreciation === 'string'
-          ? raw.redo.observationAppreciation
-          : '',
-      playfulFollowUp:
-        typeof raw.redo?.playfulFollowUp === 'string' ? raw.redo.playfulFollowUp : '',
-      cleanOpenExit:
-        typeof raw.redo?.cleanOpenExit === 'string' ? raw.redo.cleanOpenExit : '',
-    },
-    evaluation: {
-      steadinessMoment1:
-        typeof raw.evaluation?.steadinessMoment1 === 'string'
-          ? raw.evaluation.steadinessMoment1
-          : '',
-      steadinessMoment2:
-        typeof raw.evaluation?.steadinessMoment2 === 'string'
-          ? raw.evaluation.steadinessMoment2
-          : '',
-      steadinessMoment3:
-        typeof raw.evaluation?.steadinessMoment3 === 'string'
-          ? raw.evaluation.steadinessMoment3
-          : '',
-      concreteAdjustment:
-        typeof raw.evaluation?.concreteAdjustment === 'string'
-          ? raw.evaluation.concreteAdjustment
-          : '',
-      selfEmpathyStatement:
-        typeof raw.evaluation?.selfEmpathyStatement === 'string'
-          ? raw.evaluation.selfEmpathyStatement
-          : '',
-    },
+    weekOf: typeof obj.weekOf === 'string' ? obj.weekOf : '',
+    somaticNutritionTakeaway:
+      typeof obj.somaticNutritionTakeaway === 'string'
+        ? obj.somaticNutritionTakeaway
+        : '',
+    communicationWinsAndFriction:
+      typeof obj.communicationWinsAndFriction === 'string'
+        ? obj.communicationWinsAndFriction
+        : '',
+    prioritySkillsNextWeek: coerceSkillList(obj.prioritySkillsNextWeek),
+    coreAccountabilities:
+      typeof obj.coreAccountabilities === 'string' ? obj.coreAccountabilities : '',
   };
 }

@@ -1,12 +1,19 @@
-import type {
-  DailyLogData,
-  ReciprocityCue,
-  WeeklyCalibrationData,
+import {
+  LIFE_FOCUS_AREA_LABELS,
+  type DailyLogData,
+  type LifeFocusArea,
+  type ReciprocityCue,
+  type WeeklyReviewPlan,
 } from './workbook-types';
+import type { AnalyticsSummary } from './analytics';
 
 function fieldOrBlank(value: string, placeholder = '_Not entered_'): string {
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : placeholder;
+}
+
+function scoreOrBlank(value: number | ''): string {
+  return typeof value === 'number' ? `${value} / 10` : '_Not entered_';
 }
 
 function escapeTableCell(value: string): string {
@@ -28,42 +35,74 @@ export function formatReciprocityCueLabel(cue: ReciprocityCue): string {
   }
 }
 
+export function formatFocusAreaLabel(area: LifeFocusArea | ''): string {
+  return area ? LIFE_FOCUS_AREA_LABELS[area] : '_Not entered_';
+}
+
 export function formatDailyLogToMarkdown(data: DailyLogData): string {
-  const dateLabel = data.date.trim() || 'YYYY-MM-DD';
-  const energyText = data.overallEnergy.trim()
-    ? `${data.overallEnergy.trim()} / 10`
-    : '_Not entered_';
+  const dateLabel = data.header.date.trim() || 'YYYY-MM-DD';
+  const focusAreasText =
+    data.morningRoutine.activeFocusAreas.length > 0
+      ? data.morningRoutine.activeFocusAreas
+          .map((area) => LIFE_FOCUS_AREA_LABELS[area])
+          .join(', ')
+      : '_Not entered_';
+  const primarySkillsText =
+    data.morningRoutine.primarySkills.length > 0
+      ? data.morningRoutine.primarySkills.join(', ')
+      : '_Not entered_';
 
   const lines: string[] = [
     `# Daily Practice & Progressive Tier Log — ${dateLabel}`,
     '',
+    '## Weekly Accountabilities',
+    '',
+    fieldOrBlank(data.weeklyAccountabilities),
+    '',
     '## Daily Header & Bandwidth Check-In',
     '',
-    `- **Date:** ${fieldOrBlank(data.date, 'YYYY-MM-DD')}`,
-    '- **Sleep & Physical State:**',
-    `  - **Hours Slept:** ${fieldOrBlank(data.hoursSlept)}`,
-    `  - **Digestive Comfort:** ${fieldOrBlank(data.digestiveComfort)}`,
-    `  - **Overall Energy (1–10):** ${energyText}`,
-    '- **Workload Cap Today:**',
-    `  - **Start Time:** ${fieldOrBlank(data.startTime)}`,
-    `  - **Lunch Start Time:** ${fieldOrBlank(data.lunchStartTime)}`,
-    `  - **Lunch End Time:** ${fieldOrBlank(data.lunchEndTime)}`,
-    `  - **Hard Stop Time:** ${fieldOrBlank(data.hardStopTime)}`,
-    `  - **Exercise Time:** ${fieldOrBlank(data.exerciseTime)}`,
+    `- **Date:** ${fieldOrBlank(data.header.date, 'YYYY-MM-DD')}`,
+    '- **Sleep, Digestive & Nutrition State:**',
+    `  - **Hours Slept:** ${fieldOrBlank(data.header.hoursSlept)}`,
+    `  - **Digestive Comfort (1–10):** ${scoreOrBlank(data.header.digestiveComfortScore)}`,
+  ];
+
+  if (data.header.legacyDigestiveNotes?.trim()) {
+    lines.push(
+      `  - **Legacy Digestive Notes:** ${data.header.legacyDigestiveNotes.trim()}`
+    );
+  }
+
+  lines.push(
+    `  - **Overall Energy (1–10):** ${scoreOrBlank(data.header.overallEnergy)}`,
+    `  - **Yesterday's Eating Cut-Off Time:** ${fieldOrBlank(data.header.yesterdayEatingCutoffTime)}`,
+    `  - **Yesterday's Foods Eaten:** ${fieldOrBlank(data.header.yesterdayFoods)}`,
+    '- **Workload Cap & Schedule Anchors:**',
+    `  - [${data.workload.startTimeMet ? 'x' : ' '}] **Start Time:** ${fieldOrBlank(data.workload.startTime)}`,
+    `  - [${data.workload.lunchStartTimeMet ? 'x' : ' '}] **Lunch Start Time:** ${fieldOrBlank(data.workload.lunchStartTime)}`,
+    `  - [${data.workload.lunchEndTimeMet ? 'x' : ' '}] **Lunch End Time:** ${fieldOrBlank(data.workload.lunchEndTime)}`,
+    `  - [${data.workload.hardStopTimeMet ? 'x' : ' '}] **Hard Stop Time:** ${fieldOrBlank(data.workload.hardStopTime)}`,
+    `  - [${data.workload.exerciseTimeMet ? 'x' : ' '}] **Exercise Time:** ${fieldOrBlank(data.workload.exerciseTime)}`,
+    `  - **Schedule & Cutoff Adherence Notes:** ${fieldOrBlank(data.workload.adherenceNotes)}`,
     '',
     '## Part A: Morning Micro-Routine Intentions & Boundaries',
     '',
-    `1. **Primary Micro-Skill Focus Today:** ${fieldOrBlank(data.primaryMicroSkillFocus)}`,
-    `2. **Specific Target Interaction:** ${fieldOrBlank(data.specificTargetInteraction)}`,
-    '3. **Boundaries to Maintain Today:**',
-    `   - [${data.boundaries.digitalTexting ? 'x' : ' '}] **Digital / Texting Boundary:** Keep texts strictly logistical and warm; move any sensitive or nuanced topics to voice/in-person.`,
-    `   - [${data.boundaries.pacingBandwidth ? 'x' : ' '}] **Pacing / Bandwidth Boundary:** Protect meal breaks, exercise, and solo wind-down time without overcommitting.`,
-    `   - [${data.boundaries.relationalSpaceChecked ? 'x' : ' '}] **Relational / Space Boundary:** ${fieldOrBlank(data.boundaries.relationalSpaceNote)}`,
-    `   - [${data.boundaries.openExitZeroObligation ? 'x' : ' '}] **Open-Exit / Zero-Obligation Boundary:** Offer warmth and curiosity without expecting a specific response; honor Yellow/Red cues immediately.`,
+    `1. **Active Focus Areas Today:** ${focusAreasText}`,
+    `2. **Primary Micro-Skills Focus Today:** ${primarySkillsText}`,
+    '3. **Target Interactions:**',
+    `   - **Conflict Resolution:** ${fieldOrBlank(data.morningRoutine.targetInteractions.conflict)}`,
+    `   - **Personal & Social Connections:** ${fieldOrBlank(data.morningRoutine.targetInteractions.personal)}`,
+    `   - **Client & Business Relationships:** ${fieldOrBlank(data.morningRoutine.targetInteractions.business)}`,
+    '4. **Boundaries to Maintain Today:**',
+    `   - [${data.morningRoutine.boundaries.conflictPauseAndVoice ? 'x' : ' '}] **Conflict Resolution Boundary:** Pause 3s on jaw tightness; move sensitive/nuanced topics off text to voice or in-person.`,
+    `   - [${data.morningRoutine.boundaries.personalOpenExit ? 'x' : ' '}] **Personal & Social Boundary:** Lead with other-focused curiosity & names; offer an open exit and honor Yellow/Red cues.`,
+    `   - [${data.morningRoutine.boundaries.businessValueAndFloor ? 'x' : ' '}] **Client & Business Boundary:** Peer-to-peer FM DJ pace; lead with tactical empathy while holding pricing & scope boundaries.`,
+    `   - [${data.morningRoutine.boundaries.somaticCutoffAndPace ? 'x' : ' '}] **Somatic Bandwidth Boundary:** Honor meal/exercise anchors, hard work stop, and evening eating cutoff.`,
+    `   - **Custom Boundary Note:** ${fieldOrBlank(data.morningRoutine.boundaries.customBoundaryNote)}`,
     '',
     '## Part B: Daily Progressive Practice Across All Four Tiers',
-    '',
-  ];
+    ''
+  );
 
   const tierConfigs: Array<{
     heading: string;
@@ -76,30 +115,36 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
       entry: data.tiers.tier1,
     },
     {
-      heading: '### Tier 2: Low-Stakes Interaction (Everyday Encounters)',
+      heading: '### Tier 2: Low-Stakes (Everyday Interactions)',
       opportunityLabel: 'Planned Opportunity',
       entry: data.tiers.tier2,
     },
     {
-      heading: '### Tier 3: Trusted Circle (Friends, Family, or Colleagues)',
+      heading: '### Tier 3: Trusted Circle (Friends, Family, Builders & Peers)',
       opportunityLabel: 'Planned Opportunity',
       entry: data.tiers.tier3,
     },
     {
-      heading: '### Tier 4: High-Stakes (Friction OR High-Interest Connection)',
+      heading:
+        '### Tier 4: High-Stakes (Conflict, High-Interest Connection, or Pricing Negotiation)',
       opportunityLabel: 'Planned or Unplanned Opportunity',
       entry: data.tiers.tier4,
     },
   ];
 
   for (const tier of tierConfigs) {
+    const skillsText =
+      tier.entry.targetSkills.length > 0
+        ? tier.entry.targetSkills.join(', ')
+        : '_Not entered_';
     lines.push(
       tier.heading,
       '',
+      `- **Focus Area:** ${formatFocusAreaLabel(tier.entry.focusArea)}`,
+      `- **Target Micro-Skills:** ${skillsText}`,
       `- **${tier.opportunityLabel}:** ${fieldOrBlank(tier.entry.plannedOpportunity)}`,
-      `- **Target Micro-Skill:** ${fieldOrBlank(tier.entry.targetMicroSkill)}`,
       `- **Desired Outcome / Goal:** ${fieldOrBlank(tier.entry.desiredOutcome)}`,
-      `- **Post-Interaction Reflection & Outcome Evaluation:** ${fieldOrBlank(tier.entry.postReflection)}`,
+      `- **Post-Interaction Reflection & Outcome Evaluation:** ${fieldOrBlank(tier.entry.reflection)}`,
       `- **Cue Read (Reciprocity Calibration):** ${formatReciprocityCueLabel(tier.entry.cueRead)}`,
       `- **Safety & Exit Check:** ${fieldOrBlank(tier.entry.safetyExitCheck)}`,
       ''
@@ -113,7 +158,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
     `- **2. My Thoughts (What story or evaluation did my mind create?):** ${fieldOrBlank(data.eveningDebrief.thoughts)}`,
     `- **3. My Emotions (What feelings came up underneath?):** ${fieldOrBlank(data.eveningDebrief.emotions)}`,
     `- **4. Physical Sensations (Where did I feel it in my body?):** ${fieldOrBlank(data.eveningDebrief.physicalSensations)}`,
-    `- **5. My Behavior & Constructive Alternative (How did I respond, and what unmet need was I trying to meet?):** ${fieldOrBlank(data.eveningDebrief.behaviorAndAlternative)}`,
+    `- **5. My Behavior, Unmet Need & Constructive Alternative (How did I respond, and what unmet need was I trying to meet?):** ${fieldOrBlank(data.eveningDebrief.behaviorAndNeeds)}`,
     `- **One Quiet Win From Today:** ${fieldOrBlank(data.eveningDebrief.quietWin)}`,
     `- **One Positive Connection Win:** ${fieldOrBlank(data.eveningDebrief.positiveConnectionWin)}`,
     ''
@@ -122,84 +167,98 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
   return lines.join('\n');
 }
 
-export function formatWeeklyCalibrationToMarkdown(data: WeeklyCalibrationData): string {
-  const weekLabel = data.weekOf.trim() || 'YYYY-MM-DD';
-  const tierRows = [
-    { label: '**Tier 1: Solo**', entry: data.tiers.tier1 },
-    { label: '**Tier 2: Low-Stakes**', entry: data.tiers.tier2 },
-    { label: '**Tier 3: Trusted Circle**', entry: data.tiers.tier3 },
-    { label: '**Tier 4: High-Stakes**', entry: data.tiers.tier4 },
-  ].map(({ label, entry }) => {
-    const plan = escapeTableCell(fieldOrBlank(entry.plannedOpportunities));
-    const skillGoal = `**Skill:** ${escapeTableCell(fieldOrBlank(entry.targetSkill))}<br />**Goal:** ${escapeTableCell(fieldOrBlank(entry.desiredGoal))}`;
-    const outcome = escapeTableCell(fieldOrBlank(entry.outcomeAchieved));
-    const reflection = escapeTableCell(fieldOrBlank(entry.reflection));
-    return `| ${label} | ${plan} | ${skillGoal} | **Outcome Achieved?** ${outcome}<br />**Reflection:** ${reflection} |`;
-  });
-
-  const modeLabel =
-    data.redo.mode === 'connection'
-      ? 'Connection Rehearsal'
-      : 'Conflict Redo (NVC)';
+export function formatWeeklyAnalyticsReportToMarkdown(
+  summary: AnalyticsSummary,
+  dateRangeLabel: string,
+  review: WeeklyReviewPlan
+): string {
+  const weekLabel = review.weekOf.trim() || 'YYYY-MM-DD';
+  const prioritySkillsText =
+    review.prioritySkillsNextWeek.length > 0
+      ? review.prioritySkillsNextWeek.join(', ')
+      : '_Not entered_';
 
   const lines: string[] = [
-    `# Weekly Practice & Calibration — Week Of ${weekLabel}`,
+    `# Weekly Analytics & 5-Minute Review Report — Week Of ${weekLabel}`,
     '',
-    '## Weekly Header',
+    `- **Analysis Window:** ${dateRangeLabel} (${summary.totalLogs} daily log${summary.totalLogs === 1 ? '' : 's'})`,
+    `- **Logged Date Span:** ${summary.dateStart && summary.dateEnd ? `${summary.dateStart} to ${summary.dateEnd}` : '_No dated logs_'}`,
     '',
-    `- **Week Of:** ${fieldOrBlank(data.weekOf, 'YYYY-MM-DD')}`,
-    `- **Primary Weekly Micro-Skill Theme:** ${fieldOrBlank(data.primaryWeeklyTheme)}`,
+    '## Part 1: Somatic, Nutrition & Communication Analytics',
     '',
-    '## Part A: Weekly Progressive Practice Opportunity Map & Completion Log',
+    `- **Average Sleep:** ${summary.avgSleepHours !== null ? `${summary.avgSleepHours} hrs` : '_N/A_'}`,
+    `- **Average Digestive Comfort:** ${summary.avgDigestiveComfort !== null ? `${summary.avgDigestiveComfort} / 10` : '_N/A_'}`,
+    `- **Average Energy:** ${summary.avgEnergy !== null ? `${summary.avgEnergy} / 10` : '_N/A_'}`,
+    `- **Schedule Anchor Adherence:** ${summary.scheduleAdherenceRate !== null ? `${summary.scheduleAdherenceRate}% (${summary.scheduleMetTotal}/${summary.scheduleTrackedTotal} anchors met)` : '_N/A_'}`,
+    `- **Total Tier Practice Reps Logged:** ${summary.totalTierReps}`,
     '',
-    '| Tier | Planned Weekly Opportunities | Target Micro-Skill & Desired Goal | Post-Interaction Reflection & Goal Achievement Evaluation |',
-    '| --- | --- | --- | --- |',
-    ...tierRows,
+    '### Eating Cut-Off & Food Correlation',
     '',
-    '## Part B: Weekly Trigger & Bandwidth Audit',
+    `- **Automated Insight:** ${summary.cutoffComparison.insightText}`,
     '',
-    `1. **Recurring Triggers:** ${fieldOrBlank(data.audit.recurringTriggers)}`,
-    `2. **Somatic & Bandwidth Correlation:** ${fieldOrBlank(data.audit.somaticBandwidthCorrelation)}`,
-    `3. **Unspoken Discomforts Check:** ${fieldOrBlank(data.audit.unspokenDiscomforts)}`,
-    '',
-    '### Connection, Warmth & Safety Audit',
-    '',
-    `1. **Easiest Positive Interactions This Week:** ${fieldOrBlank(data.connectionAudit.easiestPositiveInteractions)}`,
-    `2. **Anxiety vs. Reality Check:** ${fieldOrBlank(data.connectionAudit.anxietyVsRealityCheck)}`,
-    `3. **Boundary & Cue Calibration Review:** ${fieldOrBlank(data.connectionAudit.boundaryCueCalibration)}`,
-    '',
-    '## Part C: The Weekly Script "Redo"',
-    '',
-    `- **Mode:** ${modeLabel}`,
-    '',
-    '### Conflict Redo (NVC)',
-    '',
-    `- **Context:** ${fieldOrBlank(data.redo.context)}`,
-    `- **What I Actually Said or Did:** ${fieldOrBlank(data.redo.actualResponse)}`,
-    '- **Constructive "Redo" Script:**',
-    `  - **1. Observation** *(When I saw/heard...)*: ${fieldOrBlank(data.redo.observation)}`,
-    `  - **2. Feeling** *(I felt...)*: ${fieldOrBlank(data.redo.feeling)}`,
-    `  - **3. Need** *(because I value/need...)*: ${fieldOrBlank(data.redo.need)}`,
-    `  - **4. Request** *(Would you be willing to...?)*: ${fieldOrBlank(data.redo.request)}`,
-    '',
-    '### Connection Rehearsal',
-    '',
-    `- **Situation / Context:** ${fieldOrBlank(data.redo.connectionSituation)}`,
-    `- **What Actually Happened (or What Held Me Back):** ${fieldOrBlank(data.redo.whatHeldMeBack)}`,
-    `- **Observation-Based Opener or Appreciation:** ${fieldOrBlank(data.redo.observationAppreciation)}`,
-    `- **Playful Banter / Curious Follow-Up:** ${fieldOrBlank(data.redo.playfulFollowUp)}`,
-    `- **Clean, Open Exit (If Yellow/Red Cue):** ${fieldOrBlank(data.redo.cleanOpenExit)}`,
-    '',
-    '## Part D: Weekly Evaluation Without Shame',
-    '',
-    '1. **Three Moments of Steadiness:**',
-    `   - 1. ${fieldOrBlank(data.evaluation.steadinessMoment1)}`,
-    `   - 2. ${fieldOrBlank(data.evaluation.steadinessMoment2)}`,
-    `   - 3. ${fieldOrBlank(data.evaluation.steadinessMoment3)}`,
-    `2. **One Concrete Adjustment for Next Week:** ${fieldOrBlank(data.evaluation.concreteAdjustment)}`,
-    `3. **Self-Empathy Statement:** ${fieldOrBlank(data.evaluation.selfEmpathyStatement)}`,
-    '',
+    '| Date | Yesterday Eating Cut-Off | Yesterday Foods | GI (1–10) | Sleep (hrs) | Energy (1–10) | Schedule Met |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
   ];
+
+  if (summary.trendPoints.length === 0) {
+    lines.push('| _No logs_ | — | — | — | — | — | — |');
+  } else {
+    for (const pt of summary.trendPoints) {
+      const giDisplay =
+        pt.digestiveComfortScore !== null
+          ? `${pt.digestiveComfortScore}/10`
+          : pt.legacyDigestiveNotes
+            ? escapeTableCell(pt.legacyDigestiveNotes)
+            : '—';
+      const foodsDisplay = pt.yesterdayFoods
+        ? escapeTableCell(pt.yesterdayFoods)
+        : '—';
+      lines.push(
+        `| ${pt.date} | ${pt.yesterdayEatingCutoffTime || '—'} | ${foodsDisplay} | ${giDisplay} | ${pt.hoursSlept !== null ? pt.hoursSlept : '—'} | ${pt.overallEnergy !== null ? `${pt.overallEnergy}/10` : '—'} | ${pt.scheduleTrackedCount > 0 ? `${pt.scheduleMetCount}/${pt.scheduleTrackedCount}` : '—'} |`
+      );
+    }
+  }
+
+  lines.push(
+    '',
+    '### Micro-Skill Usage & Focus Distribution',
+    '',
+    '| Micro-Skill | Total Reps | Morning Focus | Tier Practice |',
+    '| --- | --- | --- | --- |',
+    ...summary.skillUsage.map(
+      (s) => `| ${s.skill} | ${s.count} | ${s.morningCount} | ${s.tierCount} |`
+    ),
+    '',
+    `- **Focus Area Reps:** Conflict Resolution (${summary.focusAreaDistribution.conflict}) · Personal & Social (${summary.focusAreaDistribution.personal}) · Client & Business (${summary.focusAreaDistribution.business})`,
+    `- **Reciprocity Cues:** Green (${summary.cueBreakdown.Green}) · Yellow (${summary.cueBreakdown.Yellow}) · Red (${summary.cueBreakdown.Red}) · N/A (${summary.cueBreakdown.NA})`,
+    '',
+    '### 60-Second Wins & Triggers Digest',
+    '',
+    '- **Quiet Wins:**',
+    ...(summary.digest.quietWins.length > 0
+      ? summary.digest.quietWins.map((w) => `  - **${w.date}:** ${w.text}`)
+      : ['  - _None logged in this range_']),
+    '- **Positive Connection Wins:**',
+    ...(summary.digest.connectionWins.length > 0
+      ? summary.digest.connectionWins.map((w) => `  - **${w.date}:** ${w.text}`)
+      : ['  - _None logged in this range_']),
+    '- **Evening Triggers:**',
+    ...(summary.digest.triggers.length > 0
+      ? summary.digest.triggers.map(
+          (t) =>
+            `  - **${t.date}:** ${t.trigger || '_No trigger summary_'}${t.emotions ? ` _(Emotions: ${t.emotions})_` : ''}`
+        )
+      : ['  - _None logged in this range_']),
+    '',
+    '## Part 2: 5-Minute Weekly Reflection & Accountabilities Plan',
+    '',
+    `- **Week Of:** ${fieldOrBlank(review.weekOf, 'YYYY-MM-DD')}`,
+    `- **Somatic, Nutrition & Schedule Takeaway (~1 min):** ${fieldOrBlank(review.somaticNutritionTakeaway)}`,
+    `- **Communication Wins & Friction Patterns (~2 mins):** ${fieldOrBlank(review.communicationWinsAndFriction)}`,
+    `- **Priority Micro-Skills for Next Week:** ${prioritySkillsText}`,
+    `- **Next Week's Core Accountabilities (~2 mins):** ${fieldOrBlank(review.coreAccountabilities)}`,
+    ''
+  );
 
   return lines.join('\n');
 }
@@ -208,30 +267,46 @@ export function calculateDailyProgress(data: DailyLogData): {
   completedFields: number;
   totalFields: number;
 } {
-  const stringFields = [
-    data.hoursSlept,
-    data.digestiveComfort,
-    data.overallEnergy,
-    data.startTime,
-    data.lunchStartTime,
-    data.lunchEndTime,
-    data.hardStopTime,
-    data.exerciseTime,
-    data.primaryMicroSkillFocus,
-    data.specificTargetInteraction,
-    data.tiers.tier1.plannedOpportunity,
-    data.tiers.tier2.plannedOpportunity,
-    data.tiers.tier3.plannedOpportunity,
-    data.tiers.tier4.plannedOpportunity,
+  const filledStrings = [
+    data.header.hoursSlept,
+    data.header.yesterdayEatingCutoffTime,
+    data.header.yesterdayFoods,
+    data.workload.startTime,
+    data.workload.lunchStartTime,
+    data.workload.lunchEndTime,
+    data.workload.hardStopTime,
+    data.workload.exerciseTime,
     data.eveningDebrief.trigger,
     data.eveningDebrief.thoughts,
     data.eveningDebrief.emotions,
     data.eveningDebrief.physicalSensations,
-    data.eveningDebrief.behaviorAndAlternative,
+    data.eveningDebrief.behaviorAndNeeds,
     data.eveningDebrief.quietWin,
     data.eveningDebrief.positiveConnectionWin,
-  ];
-  const completedStrings = stringFields.filter((v) => v.trim().length > 0).length;
+  ].filter((v) => v.trim().length > 0).length;
+
+  const filledScores =
+    (typeof data.header.digestiveComfortScore === 'number' ? 1 : 0) +
+    (typeof data.header.overallEnergy === 'number' ? 1 : 0);
+
+  const hasMorningFocus =
+    data.morningRoutine.activeFocusAreas.length > 0 ? 1 : 0;
+  const hasMorningSkills = data.morningRoutine.primarySkills.length > 0 ? 1 : 0;
+  const hasMorningTarget =
+    data.morningRoutine.targetInteractions.conflict.trim().length > 0 ||
+    data.morningRoutine.targetInteractions.personal.trim().length > 0 ||
+    data.morningRoutine.targetInteractions.business.trim().length > 0
+      ? 1
+      : 0;
+
+  const anyBoundary =
+    data.morningRoutine.boundaries.conflictPauseAndVoice ||
+    data.morningRoutine.boundaries.personalOpenExit ||
+    data.morningRoutine.boundaries.businessValueAndFloor ||
+    data.morningRoutine.boundaries.somaticCutoffAndPace ||
+    data.morningRoutine.boundaries.customBoundaryNote.trim().length > 0
+      ? 1
+      : 0;
 
   const tierEntries = [
     data.tiers.tier1,
@@ -239,75 +314,31 @@ export function calculateDailyProgress(data: DailyLogData): {
     data.tiers.tier3,
     data.tiers.tier4,
   ];
-  const completedTierReflections = tierEntries.filter(
+  const tierPlansCount = tierEntries.filter(
     (t) =>
-      t.postReflection.trim().length > 0 ||
+      t.plannedOpportunity.trim().length > 0 || t.targetSkills.length > 0
+  ).length;
+  const tierReflectionsCount = tierEntries.filter(
+    (t) =>
+      t.reflection.trim().length > 0 ||
       (t.cueRead !== '' && t.cueRead !== 'N/A') ||
       t.safetyExitCheck.trim().length > 0
   ).length;
 
-  const anyBoundary =
-    data.boundaries.digitalTexting ||
-    data.boundaries.pacingBandwidth ||
-    data.boundaries.relationalSpaceChecked ||
-    data.boundaries.relationalSpaceNote.trim().length > 0 ||
-    data.boundaries.openExitZeroObligation;
+  const totalFields = 15 + 2 + 4 + tierEntries.length * 2;
+  const completedFields =
+    filledStrings +
+    filledScores +
+    hasMorningFocus +
+    hasMorningSkills +
+    hasMorningTarget +
+    anyBoundary +
+    tierPlansCount +
+    tierReflectionsCount;
 
   return {
-    completedFields: completedStrings + completedTierReflections + (anyBoundary ? 1 : 0),
-    totalFields: stringFields.length + tierEntries.length + 1,
-  };
-}
-
-export function calculateWeeklyProgress(data: WeeklyCalibrationData): {
-  completedFields: number;
-  totalFields: number;
-} {
-  const redoFields =
-    data.redo.mode === 'connection'
-      ? [
-          data.redo.connectionSituation,
-          data.redo.whatHeldMeBack,
-          data.redo.observationAppreciation,
-          data.redo.playfulFollowUp,
-          data.redo.cleanOpenExit,
-        ]
-      : [
-          data.redo.context,
-          data.redo.actualResponse,
-          data.redo.observation,
-          data.redo.feeling,
-          data.redo.need,
-          data.redo.request,
-        ];
-
-  const stringFields = [
-    data.primaryWeeklyTheme,
-    data.tiers.tier1.plannedOpportunities,
-    data.tiers.tier1.reflection,
-    data.tiers.tier2.plannedOpportunities,
-    data.tiers.tier2.reflection,
-    data.tiers.tier3.plannedOpportunities,
-    data.tiers.tier3.reflection,
-    data.tiers.tier4.plannedOpportunities,
-    data.tiers.tier4.reflection,
-    data.audit.recurringTriggers,
-    data.audit.somaticBandwidthCorrelation,
-    data.audit.unspokenDiscomforts,
-    data.connectionAudit.easiestPositiveInteractions,
-    data.connectionAudit.anxietyVsRealityCheck,
-    data.connectionAudit.boundaryCueCalibration,
-    ...redoFields,
-    data.evaluation.steadinessMoment1,
-    data.evaluation.steadinessMoment2,
-    data.evaluation.steadinessMoment3,
-    data.evaluation.concreteAdjustment,
-    data.evaluation.selfEmpathyStatement,
-  ];
-
-  return {
-    completedFields: stringFields.filter((v) => v.trim().length > 0).length,
-    totalFields: stringFields.length,
+    completedFields,
+    totalFields,
   };
 }
 

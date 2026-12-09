@@ -1,14 +1,14 @@
 'use client';
 
 import React from 'react';
-import { BookOpen, CalendarCheck2, Compass, X } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarCheck2, X } from 'lucide-react';
 import type { WorkbookView } from '@/lib/workbook-types';
 
 interface SidebarNavProps {
   activeView: WorkbookView;
   onSelectView: (view: WorkbookView) => void;
   dailyProgress: { completedFields: number; totalFields: number };
-  weeklyProgress: { completedFields: number; totalFields: number };
+  historyCount: number;
   mobileOpen: boolean;
   onCloseMobile: () => void;
 }
@@ -22,20 +22,20 @@ const NAV_ITEMS: Array<{
   {
     id: 'reference',
     label: 'Reference Sheet',
-    subtitle: '8 Micro-Skills, Safety & Tiers',
+    subtitle: 'NVC + Carnegie + Voss Guide',
     icon: BookOpen,
   },
   {
     id: 'daily',
     label: 'Daily Practice Log',
-    subtitle: 'Morning, Tiers & Debrief',
+    subtitle: 'Somatic, Morning & Tiers',
     icon: CalendarCheck2,
   },
   {
     id: 'weekly',
-    label: 'Weekly Calibration',
-    subtitle: 'Audit, Redo & Review',
-    icon: Compass,
+    label: 'Analytics & Weekly',
+    subtitle: 'History, Trends & 5-Min Plan',
+    icon: BarChart3,
   },
 ];
 
@@ -43,7 +43,7 @@ export default function SidebarNav({
   activeView,
   onSelectView,
   dailyProgress,
-  weeklyProgress,
+  historyCount,
   mobileOpen,
   onCloseMobile,
 }: SidebarNavProps) {
@@ -58,7 +58,7 @@ export default function SidebarNav({
         <div className="flex items-start justify-between gap-3 px-6 pt-7 pb-6 border-b border-[#E2E8F0]">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#1D5C59]">
-              Deliberate Practice
+              Deliberate Practice V3
             </p>
             <h1 className="mt-1 text-[17px] font-bold tracking-tight text-[#0F172A] leading-snug">
               Communication Mastery
@@ -78,11 +78,11 @@ export default function SidebarNav({
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
-            const progressText =
+            const badgeText =
               item.id === 'daily'
                 ? `${dailyProgress.completedFields}/${dailyProgress.totalFields}`
                 : item.id === 'weekly'
-                  ? `${weeklyProgress.completedFields}/${weeklyProgress.totalFields}`
+                  ? `${historyCount} logs`
                   : null;
 
             return (
@@ -116,13 +116,13 @@ export default function SidebarNav({
                     </span>
                   </span>
                 </span>
-                {progressText !== null && (
+                {badgeText !== null && (
                   <span
                     className={`font-mono text-xs tabular-nums shrink-0 ${
                       isActive ? 'text-[#134E4A] font-semibold' : 'text-[#475569]'
                     }`}
                   >
-                    {progressText}
+                    {badgeText}
                   </span>
                 )}
               </button>
@@ -134,7 +134,7 @@ export default function SidebarNav({
       <div className="px-6 py-5 border-t border-[#E2E8F0] bg-[#F8FAFC]">
         <p className="text-xs font-semibold text-[#0F172A]">Local Auto-Save Active</p>
         <p className="mt-1 text-xs leading-relaxed text-[#475569]">
-          Morning plans and evening reflections stay in your browser storage across reloads. Export to Markdown or PDF anytime.
+          Daily entries, history logs, and weekly accountabilities auto-save in your browser across reloads.
         </p>
       </div>
     </div>

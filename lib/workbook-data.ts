@@ -1,86 +1,32 @@
-import type { MicroSkillName } from './workbook-types';
-
-export interface SkillExample {
-  situation: string;
-  reactiveLabel: string;
-  reactiveText: string;
-  constructiveLabel: string;
-  constructiveText: string;
-}
-
-export interface PracticeTip {
-  title: string;
-  detail: string;
-}
-
-export interface CoreMicroSkill {
-  id: string;
-  number: string;
-  pillar: 'conflict' | 'connection';
-  name: MicroSkillName;
-  subtitle: string;
-  fullHeading: string;
-  corePrinciple: string;
-  comparisonHeading: string;
-  examples: SkillExample[];
-  howToApply: PracticeTip[];
-  quickCue: string;
-}
-
-export interface PracticeTierInfo {
-  id: 'tier1' | 'tier2' | 'tier3' | 'tier4';
-  tierLabel: string;
-  shortName: string;
-  environment: string;
-  description: string;
-  pillar1Focus: string;
-  pillar2Focus: string;
-  dailyTitle: string;
-  dailyOpportunityLabel: string;
-  dailyOpportunityPlaceholder: string;
-  dailyReflectionPlaceholder: string;
-  weeklyExamplePlan: string;
-}
-
-export interface VocabularyGroup {
-  category: string;
-  words: string[];
-}
-
-export interface FauxFeelingRow {
-  fauxFeeling: string;
-  trueFeelings: string;
-  unmetNeeds: string;
-}
-
-export interface SafetyCueRow {
-  level: 'Green' | 'Yellow' | 'Red';
-  subtitle: string;
-  signals: string;
-  meaning: string;
-  action: string;
-}
+import type {
+  CoreMicroSkill,
+  LifeFocusArea,
+  PracticeTierInfo,
+  QuickReferenceData,
+} from './workbook-types';
 
 export const WORKBOOK_INTRO = {
-  title: 'Communication Mastery & Deliberate Practice Workbook',
-  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. Just as you would prepare and run mock scenarios before an important field test, this workbook gives you a structured system to train both steadiness under conflict (Pillar 1) and warmth & playful connection (Pillar 2).',
-  pillar2Philosophy:
-    'Playful connection is not a performance or a persuasion tactic. It is warm, lighthearted curiosity offered with zero obligation and an open exit. When someone feels completely free to say "no," step back, or keep things purely casual without facing pressure, guilt, or awkwardness, they feel genuinely safe and at ease around you.',
+  title: 'Unified Communication Mastery & Deliberate Practice Workbook (V3)',
+  synthesisSubtitle:
+    'Synthesis: Nonviolent Communication (NVC) + Dale Carnegie + Chris Voss',
+  focusAreasSubtitle:
+    'Life Focus Areas: Conflict Resolution | Personal & Social Connections | Client & Business Relationships',
+  lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than trying to force new habits in the middle of a high-stress moment. This V3 system unifies Marshall Rosenberg’s Nonviolent Communication (NVC), Dale Carnegie’s relational warmth, and Chris Voss’s tactical negotiation across Conflict Resolution, Personal & Social Connections, and Client & Business Relationships.',
   sections: [
     {
-      label: 'Section 1 — Reference Sheet',
+      label: 'Section 1 — Unified V3 Reference Sheet',
       description:
-        'Review all eight core micro-skills across Pillar 1 (Conflict) and Pillar 2 (Warmth & Playful Connection), check the Safety & Reciprocity Guide, and browse the Feelings & Needs vocabulary.',
+        'Master the 4-Step Real-Time Loop, the 8 Unified Micro-Skills across all 3 Focus Areas, the Dale Carnegie & Chris Voss Playbooks, Reciprocity Cues, and Feelings/Needs Vocabulary.',
     },
     {
-      label: 'Section 2 — Daily Practice & Tier Log',
+      label: 'Section 2 — Daily Practice & Somatic Log',
       description:
-        'Spend 2 minutes in the morning setting intentions and boundaries, plan opportunities across Tiers 1–4 with optional cue calibration, and spend 8 minutes in the evening on your debrief and wins.',
+        'Track sleep, digestive comfort, evening eating cut-offs, schedule anchor adherence, multi-focus Morning Intentions, Tiers 1–4 reps, and your Evening Debrief.',
     },
     {
-      label: 'Section 3 — Weekly Calibration & Tier Log',
+      label: 'Section 3 — History, Analytics & 5-Min Weekly Plan',
       description:
-        'Spend 20 minutes every Sunday mapping weekly tier opportunities, auditing conflict triggers and positive connection patterns, scripting a Conflict Redo or Connection Rehearsal, and reviewing growth without shame.',
+        'Batch-import past daily logs, inspect sleep/GI/energy & eating cut-off correlations, track skill usage, and complete a focused 5-minute weekly reflection & accountability plan.',
     },
   ],
 };
@@ -88,978 +34,1166 @@ export const WORKBOOK_INTRO = {
 export const CORE_MICRO_SKILLS: CoreMicroSkill[] = [
   {
     id: 'skill-1',
-    number: '01',
-    pillar: 'conflict',
+    number: 1,
     name: 'Somatic & Tone Catching',
-    subtitle: 'The Circuit Breaker',
+    pillar: 'conflict',
+    tagline: 'The Circuit Breaker',
     fullHeading: 'Skill 1: Somatic & Tone Catching (The Circuit Breaker)',
-    corePrinciple:
-      'Reactivity begins in the body before it reaches your voice. Catching physical tension and noticing when a sharp, stern, or "disagreeable" tone starts to emerge allows you to pause and regulate your nervous system before words cause unintended harm.',
-    comparisonHeading: 'Examples: Reactive vs. Constructive',
-    quickCue: 'Notice jaw, chest, or stomach tension first. Count 5 full seconds before speaking or typing.',
-    examples: [
-      {
-        situation: 'When receiving unexpected criticism',
-        reactiveLabel: 'Reactive',
-        reactiveText:
-          'Speaking louder, faster, or with a clipped, defensive edge ("That\'s completely unreasonable").',
-        constructiveLabel: 'Constructive',
-        constructiveText:
-          'Noticing jaw or stomach tightness, taking one slow breath, and lowering your vocal pace ("Let me take a breath for a second so I can really hear what you\'re saying").',
-      },
-      {
-        situation: 'When feeling rushed or overbooked during work',
-        reactiveLabel: 'Reactive',
-        reactiveText:
-          'Firing off a blunt, hurried text message while distracted ("I don\'t have time for this right now").',
-        constructiveLabel: 'Constructive',
-        constructiveText:
-          'Recognizing physical rush/adrenaline and pausing ("I\'m in the middle of a site task and want to give this proper attention—can I call you at 5:30 PM?").',
-      },
-      {
-        situation: 'When a conversation starts spiraling into a debate',
-        reactiveLabel: 'Reactive',
-        reactiveText: 'Pushing through while visibly agitated or issuing an ultimatum.',
-        constructiveLabel: 'Constructive',
-        constructiveText:
-          'Calling a clean, non-punitive time-out ("I\'m feeling my chest tighten up and I don\'t want to speak out of frustration. Can we take 15 minutes to cool down and come back to this?").',
-      },
-    ],
+    quickCue:
+      'Pause 3–5 seconds on jaw/chest tightness; drop shoulders and switch to the Late-Night FM DJ Voice (15% slower, downward inflection).',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Reactivity begins in the body before it reaches your voice. Catching physical cues (jaw clenching, sighing, urge to interrupt) lets you pause and choose connection over defensiveness.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Begin in a friendly way & Avoid arguments. A calm, welcoming tone prevents the other person’s pride from locking into combat mode.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Late-Night FM DJ Voice (deep, slow, soothing, downward-inflecting voice that triggers neurochemical safety) + Dynamic Silence (pausing 3–5 seconds instead of filling dead air).',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'When receiving unexpected criticism or feeling misunderstood',
+          reactiveDefault:
+            'Jaw tightens; interrupting immediately with a clipped tone: "That\'s not what I meant at all—you\'re twisting my words."',
+          unifiedConstructive:
+            '(Pause 3s, drop shoulders, lower vocal pace 15%) "Let me slow down for a second—I care about this conversation and want to make sure I\'m actually hearing you."',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Feeling rushed or hovered over in a shared space',
+          reactiveDefault:
+            'Feeling rushed or hovered over in a shared space (e.g., woodshop or group dinner) and muttering or giving short, irritated one-word replies.',
+          unifiedConstructive:
+            '(Catch jaw tension, unclench, offer an easy smile) "Hey [Name], I\'m just dialing in this setup—give me two minutes to finish this pass and it\'s all yours."',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Site security pushback or a client questioning a quote',
+          reactiveDefault:
+            'Getting short with a skeptical site security guard or firing off a rushed email when a client questions a quote.',
+          unifiedConstructive:
+            '(FM DJ Voice, warm smile, use name) "Hey [Name], appreciate you keeping the site tight today. Let\'s figure out what you need from me to get this sorted cleanly."',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'Identify Your Early Warning Signs',
-        detail:
-          'Know your top three physical cues (e.g., jaw clenching, shallow breathing, stomach knots, heat in the face).',
-      },
-      {
-        title: 'Use the 5-Second Rule',
-        detail:
-          'Whenever you feel a surge of defensiveness, count five full seconds before speaking or typing.',
-      },
-      {
-        title: 'Protect Your Bandwidth',
-        detail:
-          'Check whether your tone is actually about the conversation—or about skipped meals, poor sleep, or an overpacked schedule.',
-      },
+      'Spot your top three physical cues early: jaw clenching, shallow breathing, or tongue pressing the roof of your mouth.',
+      'Exhale slowly for 3 seconds and apply Dynamic Silence before answering.',
+      'Speak 15% slower with a warm smile or calm downward FM DJ inflection.',
     ],
   },
   {
     id: 'skill-2',
-    number: '02',
-    pillar: 'conflict',
+    number: 2,
     name: 'Observation Without Evaluation',
-    subtitle: 'Separating Facts From Stories',
+    pillar: 'conflict',
+    tagline: 'Separating Facts From Stories',
     fullHeading: 'Skill 2: Observation Without Evaluation',
-    corePrinciple:
-      'When we mix what we observe with our judgments, labels, or diagnoses, people hear criticism and put up their armor. Pure observation describes only what a video camera would record—specific words, actions, and timing—separating facts from the stories our minds create.',
-    comparisonHeading: 'Examples: Evaluation vs. Observation',
-    quickCue: 'Apply the "Video Camera" test: describe specific words and timing without "always," "never," or motive labels.',
-    examples: [
-      {
-        situation: 'Addressing how someone spoke to you',
-        reactiveLabel: 'Evaluation (Mixed)',
-        reactiveText: '"You\'re being condescending and dismissing my research."',
-        constructiveLabel: 'Observation (Pure)',
-        constructiveText:
-          '"When you said \'I can\'t make sense of that data\' before I finished sharing the metrics I read, I felt unheard."',
-      },
-      {
-        situation: 'Responding to feedback about your own tone',
-        reactiveLabel: 'Evaluation (Mixed)',
-        reactiveText: '"You\'re gaslighting me and trying to control how I express myself."',
-        constructiveLabel: 'Observation (Pure)',
-        constructiveText:
-          '"When you brought up my tone over text while I was working, I felt unsettled and defensive."',
-      },
-      {
-        situation: 'Addressing a change in plans',
-        reactiveLabel: 'Evaluation (Mixed)',
-        reactiveText: '"You\'re being flaky and don\'t prioritize our time."',
-        constructiveLabel: 'Observation (Pure)',
-        constructiveText:
-          '"When our 6:30 PM dinner plans shifted to 8:30 PM at the last minute, I felt disappointed because I had cleared my evening to spend time together."',
-      },
-      {
-        situation: 'Discussing differing opinions in a group',
-        reactiveLabel: 'Evaluation (Mixed)',
-        reactiveText: '"People here are under-informed and over-opinionated."',
-        constructiveLabel: 'Observation (Pure)',
-        constructiveText:
-          '"When I hear proposals that don\'t account for the budget figures from last week\'s council meeting, I feel concerned about how the project will be funded."',
-      },
-    ],
+    quickCue:
+      'State only video-camera facts (no "always/never" or motive labels) and Mirror their last 1–3 critical words with upward curiosity, then pause 3–4 seconds.',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Separate pure video-camera facts (exact words, timestamps, numbers, actions) from evaluations, mind-reading, or character labels ("flaky," "greedy," "negative," "always").',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Don\'t criticize, condemn, or complain & Never say "You\'re wrong." Labels attack dignity and guarantee self-justification.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Mirroring (Isopraxism) — Repeat the last 1–3 critical words (or 1–3 key words) with an upward, curious inflection, then go silent so they expand on the facts themselves without feeling interrogated.',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'When someone vents repeatedly about a project',
+          reactiveDefault:
+            '"You always complain about projects you volunteered for and never see the positive side."',
+          unifiedConstructive:
+            '(Mirroring first) "Redoing the hardwood floors?" (Pause 3s and let them vent, sticking purely to the specific event rather than a global "always" label.)',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Addressing group coordination on a ski tour or outing',
+          reactiveDefault:
+            '"Why does he always pick a terrible ski line and abandon the group?"',
+          unifiedConstructive:
+            '"When we split up above the gully without picking a regroup spot first, we ended up traversing two different aspects. Next run, let\'s call a check-in spot at the top of the pitch."',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Client pushing back on topographic survey quotes',
+          reactiveDefault:
+            '"You\'re trying to squeeze my topographic survey rates when I\'m already giving you a deal."',
+          unifiedConstructive:
+            '(Mirror) "Sharper upfront numbers?" (Pause 4s for their explanation) "Looking at the Nov 26 quotes, Garden Place is $1,950 and Westway is $2,150—or $3,900 bundled together."',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'Use the "Video Camera" Test',
-        detail:
-          'Ask yourself: Could a camera record this exact statement without interpreting anyone\'s motives?',
-      },
-      {
-        title: 'Eliminate "Always" and "Never"',
-        detail: 'Replace global character claims with one specific, recent timestamped moment.',
-      },
-      {
-        title: 'Separate Story From Fact',
-        detail:
-          'Notice when your mind jumps to mind-reading (e.g., "They think I\'m lying" or "They\'re holding out for someone better") and anchor back to what was actually said.',
-      },
+      'Pass every observation through the Video Camera Test: exact quotes, dates, numbers, and observable events.',
+      'Replace "You always..." or motive accusations with a 1–3 word upward Mirror + 4 seconds of silence.',
+      'Stick to timestamped facts rather than global personality judgments.',
     ],
   },
   {
     id: 'skill-3',
-    number: '03',
-    pillar: 'conflict',
+    number: 3,
     name: 'Empathy Before Education',
-    subtitle: 'Building Safety First',
+    pillar: 'conflict',
+    tagline: 'Tactical Empathy & Validation',
     fullHeading: 'Skill 3: Empathy Before Education',
-    corePrinciple:
-      'Never offer facts, corrections, logic, or explanations of your intent until the other person feels heard in their feelings and needs. When someone is hurting or overwhelmed, "educating" them feels like invalidation; reflecting their experience first builds immediate safety.',
-    comparisonHeading: 'Examples: Education vs. Empathy',
-    quickCue: 'Use a Validation Bridge ("It sounds like you\'re feeling X because you need Y") and wait for the exhale before explaining.',
-    examples: [
-      {
-        situation: 'When someone shares how your words landed on them',
-        reactiveLabel: 'Education First',
-        reactiveText:
-          '"I didn\'t mean it that way—I was just clarifying the facts so they wouldn\'t be misinformed."',
-        constructiveLabel: 'Empathy First',
-        constructiveText:
-          '"It sounds like the way I phrased that landed as dismissive, and you want conversations to feel like a mutual exchange. Help me understand what that felt like on your end."',
-      },
-      {
-        situation: 'When a friend or partner is stressed about health or work',
-        reactiveLabel: 'Education First',
-        reactiveText:
-          '"Have you tried calling the clinic? You should really look into that program I sent you."',
-        constructiveLabel: 'Empathy First',
-        constructiveText:
-          '"That sounds exhausting to carry all at once. It makes complete sense that you\'re feeling drained and just need some ease right now."',
-      },
-      {
-        situation: 'When someone disagrees with you on a topic you\'ve researched',
-        reactiveLabel: 'Education First',
-        reactiveText: '"Actually, if you look at the numbers, that policy doesn\'t work."',
-        constructiveLabel: 'Empathy First',
-        constructiveText:
-          '"I can see how much you care about fairness and protecting people in our community. Tell me more about what draws you to that approach."',
-      },
-    ],
+    quickCue:
+      'Lead with Voss Labels ("It sounds like...", "It seems like...", never "I\'m hearing...") and wait for the exhale or "That\'s right" before educating.',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Never offer logic, facts, policy explanations, or your own intent until the other person feels fully heard in their feelings and unmet needs.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Try honestly to see things from the other person\'s point of view & Be sympathetic with the other person\'s ideas and desires.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Tactical Empathy & Labeling — Verbalize their unspoken emotion or pressure using "It sounds like...", "It seems like...", or "It looks like..." (never "I\'m hearing that you..."), then stop talking until you earn a "That\'s right."',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'When a symbolic or political comment offends someone at dinner',
+          reactiveDefault:
+            'Doubling down to re-explain your political or symbolic point when someone at dinner gets offended ("No, what I\'m saying is factually both symbols...").',
+          unifiedConstructive:
+            '"It sounds like that comparison landed pretty harshly, especially given how much the poppy represents the sacrifices made for our peace. What matters most about that symbolism to you?"',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'When a friend or parent vents about a frustrating situation',
+          reactiveDefault:
+            'Jumping straight into problem-solving or dismissing a friend\'s or parent\'s frustration ("It\'s really not a big deal, just tell the manager to...").',
+          unifiedConstructive:
+            '"It sounds like it\'s been exhausting chasing down basic access details after you already paid the deposit." (Pause and wait for the exhale.)',
+        },
+      ],
+      business: [
+        {
+          scenario: 'When a builder objects to carrying consultant invoices',
+          reactiveDefault:
+            'Immediately lecturing a builder on why your surveying overhead costs what it costs.',
+          unifiedConstructive:
+            '"It sounds like carrying consultant invoices directly on your books creates extra cash-flow and admin headaches." (Pause and wait for "That\'s right.")',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'Use a Validation Bridge',
-        detail:
-          'Before sharing your perspective, complete the sentence: "It sounds like you\'re feeling [emotion] because you value/need [need]—am I getting that right?"',
-      },
-      {
-        title: 'Ask One Curious Question',
-        detail:
-          'When you feel the urge to correct someone, replace your statement with a genuine question ("What matters most to you about this?").',
-      },
-      {
-        title: 'Wait for the "Exhale"',
-        detail:
-          'Only share your own facts or viewpoint after the other person confirms they feel understood (often marked by a visible sigh or softening in their voice).',
-      },
+      'Use neutral third-person Labels: "It sounds like...", "It seems like...", or "It looks like..." (avoid "I").',
+      'Resist fixing, correcting, or explaining your side until they exhale or confirm "That\'s right."',
+      'Ask one curious follow-up ("What matters most about this to you?") before offering facts.',
     ],
   },
   {
     id: 'skill-4',
-    number: '04',
-    pillar: 'conflict',
+    number: 4,
     name: 'Early Vulnerable Expression',
-    subtitle: 'Requests Over Demands',
+    pillar: 'conflict',
+    tagline: 'Requests Over Demands',
     fullHeading: 'Skill 4: Early, Vulnerable Expression (Requests Over Demands)',
-    corePrinciple:
-      'Unspoken discomforts don\'t disappear—they accumulate silently until they erupt all at once. Voicing small feelings within 24 hours using "I feel... because I need..." statements—paired with a genuine request where the other person is free to say "no"—prevents resentment and builds deep trust.',
-    comparisonHeading: 'Examples: Silent Collection / Demand vs. Early Request',
-    quickCue: 'Voice small stings within 24 hours: Observation + Feeling + Need + Request (safe to hear "no").',
-    examples: [
-      {
-        situation: 'Needing solo downtime after a heavy workweek',
-        reactiveLabel: 'Silent / Demand',
-        reactiveText: 'Saying yes when depleted, becoming irritable, or snapping when plans change.',
-        constructiveLabel: 'Early Request',
-        constructiveText:
-          '"I\'ve had a really full week in the field and my bandwidth is low. I need a quiet evening at home to recharge—would you be open to us getting together tomorrow instead?"',
-      },
-      {
-        situation: 'Feeling insecure about a relationship topic or timeline',
-        reactiveLabel: 'Silent / Demand',
-        reactiveText:
-          'Quietly storing up resentment for weeks and unloading multiple grievances during an argument.',
-        constructiveLabel: 'Early Request',
-        constructiveText:
-          '"When we talked about our winter plans earlier, I felt a wave of insecurity because I really value building a steady future together. Could we spend 15 minutes this weekend sharing where our heads are at?"',
-      },
-      {
-        situation: 'Setting a boundary around difficult text conversations',
-        reactiveLabel: 'Silent / Demand',
-        reactiveText: '"Call me right now or this discussion is over."',
-        constructiveLabel: 'Early Request',
-        constructiveText:
-          '"I care about working through this well, and I notice I get unsettled trying to discuss sensitive topics over text. Would you be willing to pause this until we can talk in person at 6:00 PM?"',
-      },
-    ],
+    quickCue:
+      'Voice boundaries within 24h using OFNR + face-saving value framing + Calibrated "How/What" or "No"-oriented questions ("Would it be a problem if...?").',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Voice small discomforts or boundaries within 24 hours using OFNR (Observation + Feeling + Need + Doable Request) rather than collecting grievances or issuing demands.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Talk in terms of the other person\'s interests, Ask questions instead of giving direct orders, & Let the other person save face.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Calibrated "How" & "What" Questions (which create collaborative problem-solving and the illusion of control) + "No"-Oriented Questions ("Would it be a problem if...?", which make people feel safe and autonomous).',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'Setting phone/drafting focus boundaries cleanly',
+          reactiveDefault:
+            'Swallowing frustration until snapping, or demanding: "Stop calling me while I\'m working."',
+          unifiedConstructive:
+            '"When calls come in mid-morning while I\'m drafting, I feel pulled in two directions because I want to actually be present when we talk. Would it be a problem if we saved catch-up calls for after 5:00 PM?"',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Protecting a hard time commitment while helping a friend',
+          reactiveDefault:
+            'Overcommitting to help a friend right before your course starts and sighing irritably in the truck.',
+          unifiedConstructive:
+            '"I really want to help get everything unloaded, and I need to be inside the makerspace by 6:00 PM so I don\'t miss the tool setup. How can we tackle the heaviest boxes in the next 20 minutes?"',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Holding fixed survey rates while collaborating on billing structure',
+          reactiveDefault:
+            'Cave-in discounting on fixed-rate surveys, OR rigid take-it-or-leave-it ultimatums.',
+          unifiedConstructive:
+            '"Our topo rates reflect the site effort to get Phase 1 right. Since multi-survey builds need fast coordination across excavation, layout, and BCLS certs without waiting on homeowner sign-off each visit, what would make direct billing with Bisla feel comfortable for you?"',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'The 24-Hour Rule',
-        detail:
-          'Commit to voicing any small sting, worry, or boundary within 24 hours while you are still calm.',
-      },
-      {
-        title: 'Use the 4-Part Formula',
-        detail:
-          'Observation (When X happened) + Feeling (I felt Y) + Need (because I need Z) + Request (Would you be willing to...?).',
-      },
-      {
-        title: 'Check If It\'s a True Request',
-        detail:
-          'How will you respond if the other person says "no"? If you can accept their "no" with grace and explore another way to meet your need, it is a true request.',
-      },
+      'Apply the 24-Hour Rule: speak up early while calm, using OFNR (Observation + Feeling + Need + Request).',
+      'Replace "Why" or direct demands with Calibrated "How" / "What" questions that hand them the steering wheel.',
+      'Frame scheduling or preference requests with "No"-oriented safety ("Would it be a problem if...?").',
     ],
   },
   {
     id: 'skill-5',
-    number: '05',
-    pillar: 'connection',
+    number: 5,
     name: 'Warm Presence & Genuine Curiosity',
-    subtitle: 'Downshifting Out of Task-Mode',
+    pillar: 'connection',
+    tagline: 'Interest Over Performance',
     fullHeading: 'Skill 5: Warm Presence & Genuine Curiosity',
-    corePrinciple:
-      'Connection begins when you downshift out of task-mode and become genuinely interested in the person in front of you. Slowing your cadence, softening your posture, and asking curious questions about what lights someone up signals immediate emotional safety—far more than trying to impress, fix, or debate.',
-    comparisonHeading: 'Examples: Task-Mode / Interviewing vs. Warm Presence',
-    quickCue: 'Drop shoulders, slow your cadence by 15%, and follow what genuinely lights them up rather than rapid-fire factual questions.',
-    examples: [
-      {
-        situation: 'Meeting someone at a coffee shop, climbing gym, or social event',
-        reactiveLabel: 'Task-Mode / Interviewing',
-        reactiveText:
-          'Rapid-fire factual questions ("Where do you work? How long have you lived here?") while standing stiffly or mentally planning your next line.',
-        constructiveLabel: 'Warm Presence',
-        constructiveText:
-          'Relaxed shoulders, warm eye contact, and following a detail they actually care about ("You looked pretty focused on that route—have you been projecting that one for a while?").',
-      },
-      {
-        situation: 'When someone shares an opinion or enthusiasm you don\'t fully share',
-        reactiveLabel: 'Task-Mode / Debating',
-        reactiveText:
-          'Correcting a detail or explaining why another approach is better ("Actually, the data shows that\'s not really effective").',
-        constructiveLabel: 'Warm Presence',
-        constructiveText:
-          'Turning on genuine curiosity ("That\'s interesting—what got you into that?" or "I love how much thought you\'ve put into this").',
-      },
-      {
-        situation: 'Running into an acquaintance while busy',
-        reactiveLabel: 'Task-Mode',
-        reactiveText: 'Speaking quickly with clipped energy and glancing at your phone.',
-        constructiveLabel: 'Warm Presence',
-        constructiveText:
-          'Pausing for 30 seconds, putting your phone away, smiling, and offering an unhurried greeting ("Hey, really good to see you—how\'s your week treating you?").',
-      },
-    ],
+    quickCue:
+      'Smile, use their name naturally, ask what lights them up, and pair warm Encouragers ("Oh, no kidding?") with Mirrors and unhurried silence.',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Presence is the purest gift of connection—putting down your internal agenda to tune into what is alive in the person in front of you.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Become genuinely interested in other people, Smile, Remember that a person\'s name is to that person the sweetest and most important sound in any language, & Be a good listener—encourage others to talk about themselves.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Encouragers + Mirroring + Unhurried Pacing — Simple, warm vocal nudges ("Oh, no kidding?", "Chetwynd?") paired with relaxed silence that invites people to tell their whole story.',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'Meeting a tense acquaintance or council official',
+          reactiveDefault:
+            'Treating a tense acquaintance or council official like an opponent to debate.',
+          unifiedConstructive:
+            'Greeting them warmly by name, asking what challenges are top-of-mind in their role right now, and reflecting their perspective for 15 minutes without inserting your own rebuttal.',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Social gathering or meeting someone new',
+          reactiveDefault:
+            'Rapid-fire "resume interviewing" at a dinner party or pivoting every story back to your own work/skiing.',
+          unifiedConstructive:
+            '"Hey Ben, good to meet you. Learning a total station on the fly for a bridge layout sounds intense—what got you thrown into the deep end on that project?"',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Interacting with site staff, security, or opening a builder call',
+          reactiveDefault:
+            'Treating hotel/site staff as invisible obstacles while rushing to set up survey control, or pitching a builder before asking about their year.',
+          unifiedConstructive:
+            'Using staff names on site ("Morning, Karl—how\'s the week treating you?"), or opening a builder call with: "Before we dive into numbers, Amrit, what does your build pipeline look like heading into 2027?"',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'The 30-Second Grounding Reset',
-        detail:
-          'Before walking into a room or approaching someone, drop your shoulders, unclench your jaw, take one slow exhale, and shift from "How am I coming across?" to "What is interesting about this person?"',
-      },
-      {
-        title: 'Speak 15% Slower',
-        detail:
-          'Calm, unhurried vocal pacing communicates steadiness and prevents nervous energy from coming across as intensity.',
-      },
-      {
-        title: 'Use Their Name Naturally',
-        detail: 'Remember and use the person\'s name warmly without overdoing it.',
-      },
+      'Greet everyone individually by name and offer a warm smile before jumping into tasks.',
+      'Ask open curiosity prompts about their craft, challenges, or what excites them rather than "resume interviewing."',
+      'Use warm 1–2 word Encouragers + Mirrors so they enjoy sharing their whole story.',
     ],
   },
   {
     id: 'skill-6',
-    number: '06',
-    pillar: 'connection',
+    number: 6,
     name: 'Observation-Based Appreciation',
-    subtitle: 'Specific Warmth Without Pressure',
+    pillar: 'connection',
+    tagline: 'Specific Gratitude & Receiving Cleanly',
     fullHeading: 'Skill 6: Observation-Based Appreciation',
-    corePrinciple:
-      'In NVC, genuine appreciation names what you specifically observed and how it positively affected you—without flattery, exaggeration, or expecting anything in return. Specific, grounded compliments make people feel genuinely seen rather than put on the spot or placed on a pedestal.',
-    comparisonHeading: 'Examples: Generic / Heavy vs. Observation-Based Appreciation',
-    quickCue: 'Compliment choices, energy, or humor specifically—and drop the hook without waiting for validation back.',
-    examples: [
-      {
-        situation: 'Complimenting someone you\'re chatting with',
-        reactiveLabel: 'Generic / Pressured',
-        reactiveText:
-          '"You\'re gorgeous" or "You\'re the most amazing person I\'ve met all week." (Can feel rehearsed, overly intense, or create pressure to reciprocate.)',
-        constructiveLabel: 'Observation-Based',
-        constructiveText: '"You have a really great laugh—it immediately lightens up the whole table."',
-      },
-      {
-        situation: 'Appreciating someone\'s style or energy',
-        reactiveLabel: 'Generic / Heavy',
-        reactiveText: '"I\'m so lucky you\'re even talking to me."',
-        constructiveLabel: 'Observation-Based',
-        constructiveText:
-          '"I love how animated you get when you talk about your trip—it\'s genuinely fun to listen to."',
-      },
-      {
-        situation: 'Sending a warm follow-up text after a good interaction',
-        reactiveLabel: 'Heavy / Obligating',
-        reactiveText:
-          'Sending multiple long paragraphs about how meaningful the conversation was and asking if they felt the same way.',
-        constructiveLabel: 'Observation-Based',
-        constructiveText:
-          '"Really enjoyed our chat about books today. Hope the rest of your week goes smoothly—no need to reply if you\'re swamped."',
-      },
-    ],
+    quickCue:
+      'Give specific praise (observed choice + impact + met need) with zero hook; pair with Voss Positive Labels ("It\'s clear how much care...") and receive thanks without deflecting.',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Authentic gratitude names three concrete things: (1) the specific action/choice observed, (2) how it positively impacted you or the group, and (3) the need it met—with zero hook or obligation to reciprocate. (Also includes receiving appreciation cleanly without deflecting.)',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Give honest and sincere appreciation (distinct from cheap flattery) & Make the other person feel important—and do it sincerely.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'High-Impact Positive Labeling — Naming a specific, earned competence or quality ("It\'s clear how much care you put into..."), which deepens trust and lowers social guard.',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'During a difficult closure or feedback conversation',
+          reactiveDefault:
+            'Focusing 100% on the 10% you disagree on during a difficult closure or feedback conversation.',
+          unifiedConstructive:
+            '"Before we wrap up, I want you to know how much I appreciated your honesty over the past year—it genuinely pushed me to grow in ways I needed."',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Giving specific appreciation without generic flattery',
+          reactiveDefault:
+            'Generic flattery ("You\'re awesome"), OR reflexively tossing a compliment back the second someone thanks you because receiving praise feels awkward.',
+          unifiedConstructive:
+            '(Giving) "I love that you built those rolling pins entirely out of salvaged van wood—the grain contrast looks sharp."',
+        },
+        {
+          scenario: 'Receiving a sincere thank-you or compliment cleanly',
+          reactiveDefault:
+            'Deflecting praise ("Oh it was nothing") or immediately bouncing a rushed compliment back.',
+          unifiedConstructive:
+            '(Receiving) (Pause, smile warmly) "Thank you, Mia—I\'m really glad we could get it set up smoothly." (Let it land before changing topics.)',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Opening pricing or follow-up communication with a repeat builder',
+          reactiveDefault:
+            'Jumping straight into transactional pricing without acknowledging the partnership.',
+          unifiedConstructive:
+            '"Amrit, I really appreciated how organized things were on Chestnut Ave, and thanks for thinking of us on Garden Place and Westway."',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'Compliment Choices, Energy, or Actions First',
-        detail:
-          'Notice things they chose or expressed (humor, perspective, style, focus, warmth) rather than leading with generic comments about appearance.',
-      },
-      {
-        title: 'Drop the Hook',
-        detail:
-          'Deliver the compliment cleanly and let it land—don\'t linger waiting for validation or a compliment back.',
-      },
-      {
-        title: 'Keep It Proportional',
-        detail: 'Match the warmth of your appreciation to the actual depth of the relationship.',
-      },
+      'Name the specific action/choice, its positive impact, and the value/care you noticed—never generic flattery.',
+      'Drop the hook immediately after delivering a compliment without fishing for one back.',
+      'When someone thanks you, pause, smile, and accept it warmly ("Thank you—I\'m glad it helped") before pivoting.',
     ],
   },
   {
     id: 'skill-7',
-    number: '07',
-    pillar: 'connection',
+    number: 7,
     name: 'Playful Banter With an Open Exit',
-    subtitle: 'Low-Stakes Game of Catch',
+    pillar: 'connection',
+    tagline: 'Lightness + "No"-Oriented Safety',
     fullHeading: 'Skill 7: Playful Banter With an Open Exit',
-    corePrinciple:
-      'Lighthearted rapport works like a low-stakes game of catch, rooted in NVC\'s principle of Requests Over Demands. You toss one playful observation, lighthearted assumption, or gentle tease—and then pause to read the other person\'s cues. If they toss it back, you keep playing; if they respond neutrally or seem busy, you smoothly return to friendly conversation with zero resentment or pursuit.',
-    comparisonHeading: 'Examples: Pressured / Pursuing vs. Playful With an Open Exit',
-    quickCue: 'One toss, one pause. Offer invitations with zero obligation and respect the very first Yellow/Red cue cleanly.',
-    examples: [
-      {
-        situation: 'Playful teasing during a casual conversation',
-        reactiveLabel: 'Pressured / Sharp',
-        reactiveText:
-          'Poking at an actual insecurity, or doubling down with three jokes in a row when the first one didn\'t land.',
-        constructiveLabel: 'Playful & Safe',
-        constructiveText:
-          'Smiling warmly after they mention a quirky preference ("Pineapple on pizza? Okay, I see you like living dangerously."), then pausing to see if they laugh or play back.',
-      },
-      {
-        situation: 'Inviting someone to connect further',
-        reactiveLabel: 'Pressured / Cornering',
-        reactiveText:
-          '"Give me your number so we can hang out this weekend" or pushing for a specific day when they hesitate.',
-        constructiveLabel: 'Open Exit',
-        constructiveText:
-          '"I\'ve really enjoyed talking with you. I have to head out soon, but I\'d love to grab coffee sometime if you\'re up for it—totally fine if not." (Or offering your number so they hold complete choice.)',
-      },
-      {
-        situation: 'Ending a text exchange or conversation',
-        reactiveLabel: 'Jamming the Door',
-        reactiveText:
-          'Saying "I\'ll let you go" and then sending two or three extra messages to keep the thread alive.',
-        constructiveLabel: 'Clean Exit',
-        constructiveText:
-          'Ending on a warm, light note and stopping immediately when they signal they are busy or wrapping up.',
-      },
-    ],
+    quickCue:
+      'One playful toss, one pause. Offer low-pressure invitations using "No"-oriented frames ("Would it be a problem if...?" / "Totally fine if your week\'s packed").',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Rooted in Requests Over Demands—playfulness and invitations only feel safe when the other person holds 100% freedom to say "no" or stay casual without guilt, pursuit, or awkwardness.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'Arouse in the other person an eager want & Leave them feeling lighter than when you arrived.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        '"No"-Oriented Invitations ("Would it be crazy if...?", "Would it be a problem to...?") — Removing pressure by making "no" effortless, which paradoxically makes "yes" safe.',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'Releasing group tension after a minor backcountry or team mix-up',
+          reactiveDefault:
+            'Staying grim and heavy after a minor misunderstanding in a group (e.g., hiking back up a ski pitch frustrated).',
+          unifiedConstructive:
+            'Light, self-aware humor that releases group tension ("Alright, chalk that hike up to me being a little too powder-hungry"), then moving on cleanly.',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Playful observation and zero-pressure coffee/tour invite',
+          reactiveDefault:
+            'Double-texting, awkwardly editing sent messages, or cornering someone into specific plans ("When are you free this week?").',
+          unifiedConstructive:
+            '"Biking to the climbing gym in a Squamish downpour? Okay, I see you two don\'t mess around. Hey, I\'ve gotta run, but I\'d love to grab a coffee or tour sometime if you\'re up for it—totally fine if your week\'s packed."',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Following up on pending schedule confirmation without chasing',
+          reactiveDefault:
+            'Chasing clients with needy follow-ups ("Just checking in again to see if the owners decided!!").',
+          unifiedConstructive:
+            '"No rush on Garden Place and Westway—would it be a problem to let me know by tomorrow morning if either owner wants to lock in Thursday or Friday, just so I can plan my crew\'s week?"',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'One Toss, One Pause',
-        detail: 'Never escalate twice without a clear green cue in between.',
-      },
-      {
-        title: 'Tease About Strength or Quirks, Never Insecurities',
-        detail: 'Keep humor clearly affectionate, never sarcastic or cutting.',
-      },
-      {
-        title: 'Respect the First "No" or Hesitation',
-        detail:
-          'Treat a polite decline or neutral response as helpful information, not a challenge to overcome.',
-      },
+      'Follow "One Toss, One Pause": never escalate banter twice without a clear Green cue.',
+      'Tease warmly about strengths, enthusiasm, or shared moments—never poke at insecurities.',
+      'Make saying "no" effortless ("Would it be a problem to...?" or "Totally fine if not") so every "yes" is genuine.',
     ],
   },
   {
     id: 'skill-8',
-    number: '08',
-    pillar: 'connection',
+    number: 8,
     name: 'Grounded Confidence',
-    subtitle: 'No Shame Spirals',
+    pillar: 'connection',
+    tagline: 'No Shame Spirals + Accusation Audits',
     fullHeading: 'Skill 8: Grounded Confidence (No Shame Spirals)',
-    corePrinciple:
-      'In NVC, harsh self-judgment is violence turned inward. When a joke falls flat, a moment feels awkward, or someone isn\'t interested, swinging into self-deprecation ("I\'m so awkward," "Sorry for bothering you") unintentionally puts the burden on the other person to soothe and reassure you. Grounded confidence means staying kind to yourself and calm in your own skin so the other person never has to manage your feelings.',
-    comparisonHeading: 'Examples: Shame Collapse vs. Grounded Confidence',
-    quickCue: 'Own awkward moments lightly without self-deprecation; never apologize simply for initiating warm, respectful conversation.',
-    examples: [
-      {
-        situation: 'When a playful comment lands awkwardly',
-        reactiveLabel: 'Shame Collapse',
-        reactiveText:
-          '"Ugh, I\'m terrible at this, I don\'t know why I said that—sorry for being weird."',
-        constructiveLabel: 'Grounded Confidence',
-        constructiveText:
-          'A light, self-aware smile ("Okay, that sounded way smoother in my head"), then smoothly moving on to the next topic.',
-      },
-      {
-        situation: 'When someone declines an invitation or isn\'t interested',
-        reactiveLabel: 'Shame Collapse / Self-Deprecation',
-        reactiveText: '"I figured, no worries, I shouldn\'t have asked and made things uncomfortable."',
-        constructiveLabel: 'Grounded Confidence',
-        constructiveText: '"Totally fair, thanks for letting me know! Hope you have a great rest of your week."',
-      },
-      {
-        situation: 'When you feel a spike of social anxiety before speaking',
-        reactiveLabel: 'Shame Collapse',
-        reactiveText: 'Beating yourself up internally for feeling nervous or freezing up.',
-        constructiveLabel: 'Grounded Confidence',
-        constructiveText:
-          'Silently naming the feeling with self-empathy ("There\'s a wave of nervousness because I care about making people feel comfortable"), taking a breath, and taking one small, manageable step.',
-      },
-    ],
+    quickCue:
+      'Own slips fast without self-flagellation; use Voss Accusation Audits upfront to disarm awkwardness or pricing friction cleanly.',
+    nvcPrinciple: {
+      title: 'NVC Core Principle',
+      summary:
+        'Self-empathy over self-flagellation. When you make a mistake, miss a cue, or hear a "no," refuse to turn the jackal inward ("I\'m an idiot," "Sorry for bothering you"), which forces the other person to soothe you.',
+    },
+    carnegiePrinciple: {
+      title: 'Dale Carnegie Principle',
+      summary:
+        'If you are wrong, admit it quickly and emphatically. Clean, unashamed ownership disarms frustration instantly and projects high competence.',
+    },
+    vossTactic: {
+      title: 'Chris Voss Tactical Move',
+      summary:
+        'Accusation Audit — Proactively naming your own slip or the elephant in the room upfront in a calm, matter-of-fact tone so it loses all sting.',
+    },
+    focusAreaExamples: {
+      conflict: [
+        {
+          scenario: 'Owning an interruption or mistake without shame collapse',
+          reactiveDefault:
+            'Either defending a mistake to protect your ego, OR collapsing into heavy apologies ("I ruined everything, I don\'t know how anyone puts up with me").',
+          unifiedConstructive:
+            '"Hey, I realized I jumped in and cut you off earlier when I was rushing to get to my class. My bad—I\'m listening now."',
+        },
+      ],
+      personal: [
+        {
+          scenario: 'Handling unanswered texts or a polite decline calmly',
+          reactiveDefault:
+            'Panicking over an unanswered WhatsApp/Hinge message, sending a follow-up apology, or feeling rejected by a polite "Yellow" cue.',
+          unifiedConstructive:
+            'Letting an unanswered message sit in complete peace, or meeting a declined invite with: "Totally fair—hope the house errands go smoothly! Catch you next time."',
+        },
+      ],
+      business: [
+        {
+          scenario: 'Catching and honoring a quote typo upfront',
+          reactiveDefault:
+            'Hoping a client doesn\'t notice a quote typo or quietly sliding numbers.',
+          unifiedConstructive:
+            '(Typo) "Hey Amrit, I caught a $50 typo in Friday\'s follow-up email—the Nov 26 numbers of $1,950, $2,150, and $3,900 bundled are the right ones, so we\'ll honor those."',
+        },
+        {
+          scenario: 'Owning a misplaced contractor site badge cleanly',
+          reactiveDefault:
+            'Panicking or making excuses when you misplace a site security badge.',
+          unifiedConstructive:
+            '(Lost Badge) "Morning Karl—I owe you an apology and some extra Saturday paperwork. I misplaced my contractor badge yesterday; what do you need from me to get a replacement issued?"',
+        },
+      ],
+    },
     howToApply: [
-      {
-        title: 'Audit Your Apologies',
-        detail:
-          'Only apologize if you actually crossed a boundary—never apologize for simply existing, initiating friendly conversation, or expressing polite interest.',
-      },
-      {
-        title: 'Own Your Steadiness',
-        detail: 'Remind yourself that awkward moments are normal, brief, and completely survivable.',
-      },
-      {
-        title: 'Separate Outcome From Worth',
-        detail:
-          'A neutral response or a "no" means mismatch of timing or interest, not that you did something wrong or made someone uncomfortable.',
-      },
+      'Audit apologies: apologize cleanly for concrete boundary/task slips, never for initiating warm conversation.',
+      'Run an Accusation Audit early when you catch a typo, miss a cue, or deliver firm terms.',
+      'Separate a "no" or neutral cue from your self-worth—respond with calm warmth and move forward.',
     ],
   },
 ];
 
-export const PILLAR_1_SKILLS = CORE_MICRO_SKILLS.filter((s) => s.pillar === 'conflict');
-export const PILLAR_2_SKILLS = CORE_MICRO_SKILLS.filter((s) => s.pillar === 'connection');
-
-export const SAFETY_RECIPROCITY_GUIDE = {
-  heading: 'Safety & Reciprocity Calibration Guide',
-  intro:
-    'Use this real-time cue guide to take the guesswork out of reading comfort and interest—prioritizing emotional safety and effortless choice at every step.',
-  cues: [
-    {
-      level: 'Green',
-      subtitle: 'Reciprocation',
-      signals:
-        'Relaxed posture angled toward you; sustained eye contact and genuine smiling; asking you questions back; playful teasing; keeping the conversation going after natural pauses.',
-      meaning: 'They feel comfortable, engaged, and open to continued connection.',
-      action:
-        'Stay relaxed and present. Safe to share observation-based appreciation, light banter, or a low-pressure invitation.',
-    },
-    {
-      level: 'Yellow',
-      subtitle: 'Neutral / Polite',
-      signals:
-        'Polite but brief answers; body angled partially away; glancing at phone, watch, or friends; smiling politely without adding to the thread.',
-      meaning:
-        'They may be busy, tired, distracted, or simply keeping things polite and friendly.',
-      action:
-        'Do not escalate. Drop playful teasing, keep your energy warm and brief, and wrap up smoothly ("Nice chatting with you—enjoy the rest of your day").',
-    },
-    {
-      level: 'Red',
-      subtitle: 'Boundary / Discomfort',
-      signals:
-        'Stepping back; closed-off posture; one-word replies; avoiding eye contact; explicitly saying they have to go, are busy, or need space.',
-      meaning: 'They are signaling a clear boundary or discomfort.',
-      action:
-        'Exit immediately and cleanly. Smile briefly, honor the boundary on the very first cue with zero over-explaining or follow-up texts, and move on gracefully.',
-    },
-  ] satisfies SafetyCueRow[],
-  mindfulnessCheck: {
-    title: 'Pre-Interaction Mindfulness Check-In',
-    duration: '30 Seconds',
-    lead: 'Before stepping into a social setting or initiating a conversation, run this three-point check:',
-    steps: [
-      {
-        label: '1. Body',
-        detail: 'Drop shoulders, unclench jaw, exhale slowly.',
-      },
-      {
-        label: '2. Intention',
-        detail:
-          '"My goal is warm curiosity and making this person\'s day 5% lighter—not securing an outcome."',
-      },
-      {
-        label: '3. Exit',
-        detail: '"I am completely okay with a Green, Yellow, or Red response."',
-      },
-    ],
-  },
-};
+export const PILLAR_1_SKILLS = CORE_MICRO_SKILLS.filter(
+  (s) => s.pillar === 'conflict'
+);
+export const PILLAR_2_SKILLS = CORE_MICRO_SKILLS.filter(
+  (s) => s.pillar === 'connection'
+);
 
 export const PRACTICE_TIERS: PracticeTierInfo[] = [
   {
     id: 'tier1',
-    tierLabel: 'Tier 1: Solo',
+    tierLabel: 'Tier 1: Solo Rehearsal',
     shortName: 'Solo Rehearsal',
     environment: 'Written & Mental Rehearsal',
-    description:
-      'Rewriting past interactions, scripting difficult conversations, and rehearsing grounded compliments or validation phrases out loud with zero social pressure.',
-    pillar1Focus:
-      'Rewriting tense moments in NVC format; rehearsing validation bridges.',
-    pillar2Focus:
-      'Rehearsing observation-based compliments, playful lines, and clean exits out loud so they feel natural in your voice.',
+    conflictFocus:
+      'Rewrite triggers using OFNR; rehearse 10-second curiosity pivots for hot topics.',
+    personalFocus:
+      'Rehearse observation-based compliments, playful lines, and clean open exits out loud.',
+    businessFocus:
+      'Script pricing boundaries, accusation audits, labels, and Plan B volume pivots before calls.',
     dailyTitle: 'Tier 1: Solo Rehearsal (Written or Spoken Practice)',
     dailyOpportunityLabel: 'Planned Opportunity / Exercise',
     dailyOpportunityPlaceholder:
-      'e.g., Rewrite a tense moment in NVC format, or rehearse 2 observation-based compliments aloud',
-    dailyReflectionPlaceholder: 'Did I achieve my goal? How did the phrasing feel in my body?',
-    weeklyExamplePlan:
-      'Complete 3 evening trigger logs; script 1 tough conversation or 2 playful openers.',
+      'e.g., Rewrite a trigger in OFNR, rehearse 2 compliments aloud, or script a client accusation audit',
+    dailyReflectionPlaceholder:
+      'Did I achieve my goal? How did the pacing and phrasing feel in my body?',
   },
   {
     id: 'tier2',
     tierLabel: 'Tier 2: Low-Stakes',
     shortName: 'Low-Stakes',
     environment: 'Everyday Interactions',
-    description:
-      'Practicing warm presence, unhurried pacing, curious listening, and zero-pressure compliments with baristas, cashiers, contractors, or neighbors.',
-    pillar1Focus:
-      'Unhurried pacing and curious listening with clerks, contractors, or neighbors.',
-    pillar2Focus:
-      'Practicing warm presence, relaxed eye contact, and one specific, zero-pressure compliment in everyday errands.',
-    dailyTitle: 'Tier 2: Low-Stakes Interaction (Everyday Encounters)',
+    conflictFocus:
+      'Catch impatience in lines, traffic, or tool queues; drop shoulders and slow pace 15%.',
+    personalFocus:
+      'Smile, learn/use names, and ask one curious question with baristas, vendors, or gym peers.',
+    businessFocus:
+      'Greet site staff, security, and clerks by name; practice warm helpfulness and FM DJ calm.',
+    dailyTitle: 'Tier 2: Low-Stakes (Everyday Interactions)',
     dailyOpportunityLabel: 'Planned Opportunity',
     dailyOpportunityPlaceholder:
-      'e.g., Warm unhurried greeting with a barista, store clerk, contractor, or neighbor',
-    dailyReflectionPlaceholder: 'Did I achieve my goal? What went well, and what would I adjust?',
-    weeklyExamplePlan:
-      'Practice unhurried presence and 1 grounded compliment across 5 everyday encounters.',
+      'e.g., Slow pace 15% in queue, use Karl/barista name warmly, or ask one curious question',
+    dailyReflectionPlaceholder:
+      'Did I achieve my goal? What went well, and what would I adjust?',
   },
   {
     id: 'tier3',
     tierLabel: 'Tier 3: Trusted Circle',
     shortName: 'Trusted Circle',
-    environment: 'Friends, Family & Peers',
-    description:
-      'Practicing Empathy Before Education, Early Vulnerable Expression, genuine curiosity, and lighthearted banter with people you know and care about.',
-    pillar1Focus:
-      'Empathy before education; voicing small discomforts within 24 hours.',
-    pillar2Focus:
-      'Practicing Dale Carnegie curiosity, lighthearted banter, and grounded humor with friends and peers.',
-    dailyTitle: 'Tier 3: Trusted Circle (Friends, Family, or Colleagues)',
+    environment: 'Friends, Family, Builders & Peers',
+    conflictFocus:
+      'Offer empathy before education with family/friends; voice small time boundaries early.',
+    personalFocus:
+      'Ask curious follow-ups, reflect feelings at group/dinners, and receive compliments cleanly.',
+    businessFocus:
+      'Build peer rapport with builders, referrers, and colleagues; explore their pipeline and challenges.',
+    dailyTitle: 'Tier 3: Trusted Circle (Friends, Family, Builders & Peers)',
     dailyOpportunityLabel: 'Planned Opportunity',
     dailyOpportunityPlaceholder:
-      'e.g., Coffee with a friend, check-in with a coworker, or playful banter with peers',
-    dailyReflectionPlaceholder: 'Did I achieve my goal? Did I lead with empathy or warm curiosity?',
-    weeklyExamplePlan:
-      'Practice Empathy Before Education or lighthearted curiosity during 3 discussions with friends/family.',
+      'e.g., Lead with tactical empathy on a family call, receive a compliment cleanly, or ask a builder about 2027 pipeline',
+    dailyReflectionPlaceholder:
+      'Did I achieve my goal? Did I lead with empathy, curiosity, or clean labeling?',
   },
   {
     id: 'tier4',
     tierLabel: 'Tier 4: High-Stakes',
     shortName: 'High-Stakes',
-    environment: 'Friction OR High-Interest Connection',
-    description:
-      'Applying steadiness under real activation—whether regulating defensiveness during conflict or initiating warm banter/interest while calibrating Green/Yellow/Red cues.',
-    pillar1Focus:
-      'Pausing defensiveness, catching sharp tone, and validating impact during conflict.',
-    pillar2Focus:
-      'Initiating playful banter or expressing genuine interest in high-stakes social moments while reading Green/Yellow/Red cues and keeping an open exit.',
-    dailyTitle: 'Tier 4: High-Stakes (Friction OR High-Interest Connection)',
+    environment: 'Active Friction, High-Interest Connection, or Negotiation',
+    conflictFocus:
+      'De-escalate active friction using Labels + Mirrors; own mistakes cleanly without shame spirals.',
+    personalFocus:
+      'Express interest or send low-pressure invites with an open exit; honor Yellow/Red cues calmly.',
+    businessFocus:
+      'Hold fixed-fee pricing floors while negotiating win-win construction terms using Voss "How/What" questions.',
+    dailyTitle: 'Tier 4: High-Stakes (Conflict, High-Interest Connection, or Pricing Negotiation)',
     dailyOpportunityLabel: 'Planned or Unplanned Opportunity',
     dailyOpportunityPlaceholder:
-      'e.g., Navigating a tough client quote, holding a boundary, or starting a warm playful chat in a high-interest social moment',
+      'e.g., Hold topo pricing floor with Voss "How/What" question, de-escalate friction with a Label, or extend an open-exit invite',
     dailyReflectionPlaceholder:
-      'Did I achieve my goal? How well did I regulate my nervous system or honor cues?',
-    weeklyExamplePlan:
-      'Voice small discomforts within 24h; honor first Yellow/Red cue cleanly in social/connection moments.',
+      'Did I achieve my goal? How cleanly did I regulate my nervous system, mirror/label, or honor cues?',
   },
 ];
 
-export const FEELINGS_AND_NEEDS_ADDENDUM = {
-  heading: 'Expanded Vocabulary: Feelings and Needs',
-  sublabel: 'Addendum to Section 1 · Reference Sheet',
-  introPrefix: 'Using a precise vocabulary allows you to pinpoint what is happening internally—',
-  introFormula: '“I am feeling [Feeling] because I am needing [Need]”',
-  introSuffix: '—before deciding on a clear, actionable request.',
-  feelingsMet: [
+export const QUICK_REFERENCE_DATA: QuickReferenceData = {
+  preInteractionReset: {
+    title: '30-Second Pre-Interaction Reset',
+    duration: '30 Seconds',
+    lead: 'Run this three-point check before entering a call, social space, or tense conversation:',
+    steps: [
+      {
+        label: '1. Body',
+        detail:
+          'Catch jaw tightness, shallow breathing, or tongue pressing the roof of your mouth. Drop shoulders and exhale for 3 seconds.',
+      },
+      {
+        label: '2. Tone & Pace',
+        detail:
+          'Speak 15% slower using Voss’s Late-Night FM DJ Voice (calm, downward inflection) or warm Carnegie presence. Smile and use their name.',
+      },
+      {
+        label: '3. Intention & Exit',
+        detail:
+          'Aim for warm curiosity, tactical empathy, or clarity—and stay 100% okay with a Green, Yellow, or Red response.',
+      },
+    ],
+  },
+  realTimeLoop: [
     {
-      category: 'Affectionate & Warm',
-      words: [
-        'Appreciative',
-        'compassionate',
-        'friendly',
-        'grateful',
-        'loving',
-        'open-hearted',
-        'sympathetic',
-        'tender',
-        'warm',
+      stepNumber: 1,
+      title: 'REGULATE',
+      subtitle: 'Somatic 3-Count + FM DJ Voice + Smile/Name',
+      bullets: [
+        {
+          label: 'Body',
+          detail:
+            'Catch jaw tightness, shallow breathing, or tongue pressing the roof of your mouth. Drop shoulders, exhale for 3 seconds.',
+        },
+        {
+          label: 'Delivery',
+          detail:
+            'Speak 15% slower using Voss’s Late-Night FM DJ Voice (calm, downward inflection) or warm, unhurried Carnegie presence. Use their name naturally.',
+        },
       ],
     },
     {
-      category: 'Peaceful & Grounded',
-      words: [
-        'Calm',
-        'centered',
-        'comfortable',
-        'content',
-        'fulfilled',
-        'mellow',
-        'quiet',
-        'relaxed',
-        'relieved',
-        'secure',
-        'serene',
-        'steady',
-        'tranquil',
+      stepNumber: 2,
+      title: 'LABEL & MIRROR',
+      subtitle: 'Tactical Empathy + Dynamic Silence',
+      bullets: [
+        {
+          label: 'Mirror',
+          detail:
+            'Repeat the last 1–3 critical words they said with gentle, upward curiosity, then pause in silence for 3–4 seconds.',
+        },
+        {
+          label: 'Label',
+          detail:
+            'Name their observable emotion, constraint, or dynamic without using "I" ("It sounds like...", "It seems like...", "It looks like...") and wait for "That\'s right."',
+        },
       ],
     },
     {
-      category: 'Joyful & Energized',
-      words: [
-        'Amused',
-        'delighted',
-        'eager',
-        'ecstatic',
-        'elated',
-        'enthusiastic',
-        'excited',
-        'happy',
-        'hopeful',
-        'invigorated',
-        'joyful',
-        'optimistic',
-        'playful',
-        'thrilled',
+      stepNumber: 3,
+      title: 'EXPRESS CLEANLY',
+      subtitle: 'OFNR + Face-Saving Value Framing',
+      bullets: [
+        {
+          label: 'NVC Core',
+          detail:
+            'State video-camera Observations (no evaluations), your true Feelings/Needs (or business realities), and frame boundaries around how they benefit the other person’s schedule, clarity, or autonomy (Carnegie).',
+        },
       ],
     },
     {
-      category: 'Engaged & Curious',
-      words: [
-        'Absorbed',
-        'alert',
-        'curious',
-        'engrossed',
-        'fascinated',
-        'inspired',
-        'interested',
-        'intrigued',
-        'involved',
-        'stimulated',
+      stepNumber: 4,
+      title: 'CALIBRATE & INVITE',
+      subtitle: '"How/What" Questions or Open Exit',
+      bullets: [
+        {
+          label: 'Business/Conflict',
+          detail:
+            'Hand them the steering wheel with calibrated "How" or "What" questions ("What makes this comfortable for you?", "How can we structure this so...").',
+        },
+        {
+          label: 'Social/Scheduling',
+          detail:
+            'Offer "No"-oriented or Open-Exit invitations ("Would it be a problem if...?", "Totally fine if your week is packed").',
+        },
+      ],
+    },
+  ],
+  carnegiePlaybook: [
+    {
+      id: 'carnegie-fundamental',
+      title: 'Fundamental Techniques in Handling People',
+      items: [
+        {
+          principle: 'Don’t criticize, condemn, or complain.',
+          note: 'Criticism is futile and puts people on the defensive.',
+        },
+        {
+          principle: 'Give honest and sincere appreciation.',
+          note: 'Be "hearty in your approbation and lavish in your praise"—specifically and truthfully.',
+        },
+        {
+          principle: 'Arouse in the other person an eager want.',
+          note: 'Frame boundaries and requests in terms of their goals, schedule, and headaches.',
+        },
       ],
     },
     {
-      category: 'Confident & Empowered',
-      words: [
-        'Assured',
-        'capable',
-        'clear-headed',
-        'confident',
-        'empowered',
-        'proud',
-        'resilient',
-        'strong',
-      ],
-    },
-  ] satisfies VocabularyGroup[],
-  feelingsUnmet: [
-    {
-      category: 'Afraid & Anxious',
-      words: [
-        'Apprehensive',
-        'cautious',
-        'dread',
-        'fearful',
-        'guarded',
-        'insecure',
-        'jittery',
-        'nervous',
-        'overwhelmed',
-        'panicked',
-        'scared',
-        'uneasy',
-        'vulnerable',
-        'worried',
+      id: 'carnegie-warmth',
+      title: 'Six Ways to Make People Like You (Build Instant Warmth)',
+      items: [
+        {
+          principle: 'Become genuinely interested in other people.',
+          note: 'Shift from trying to be interesting to being interested.',
+        },
+        {
+          principle: 'Smile.',
+          note: 'Signals safety before you say a word.',
+        },
+        {
+          principle: 'Remember and use names.',
+          note: 'A person’s name is to that person the sweetest sound; greet groups individually by name and repeat new names naturally.',
+        },
+        {
+          principle: 'Be a good listener.',
+          note: 'Encourage others to talk about themselves and their craft.',
+        },
+        {
+          principle: 'Talk in terms of the other person’s interests.',
+          note: 'Connect topics to what genuinely excites or matters to them.',
+        },
+        {
+          principle: 'Make the other person feel important—and do it sincerely.',
+          note: 'Spot real care, craft, or effort and acknowledge it without agenda.',
+        },
       ],
     },
     {
-      category: 'Angry & Frustrated',
-      words: [
-        'Aggravated',
-        'annoyed',
-        'bitter',
-        'exasperated',
-        'frustrated',
-        'furious',
-        'impatient',
-        'irked',
-        'irritated',
-        'resentful',
+      id: 'carnegie-win-change',
+      title: 'Winning People Over & Leadership Without Resentment',
+      items: [
+        {
+          principle: 'The only way to get the best of an argument is to avoid it.',
+          note: 'Drop "right-fighting" on hot topics within 10 seconds.',
+        },
+        {
+          principle: 'Show respect for the other person’s opinions. Never say, "You’re wrong."',
+          note: 'Protect pride and invite dialogue instead of defensiveness.',
+        },
+        {
+          principle: 'If you are wrong, admit it quickly and emphatically.',
+          note: 'Say everything critical about yourself before the other person has a chance to.',
+        },
+        {
+          principle: 'Begin in a friendly way.',
+          note: 'Warmth opens doors that force slams shut.',
+        },
+        {
+          principle: 'Let the other person do a great deal of the talking.',
+          note: 'Listen for their core needs and constraints first.',
+        },
+        {
+          principle: 'Let the other person save face.',
+          note: 'Never corner someone publicly or gloat.',
+        },
+        {
+          principle: 'Ask questions instead of giving direct orders.',
+          note: 'Questions preserve dignity and invite collaborative ownership.',
+        },
       ],
     },
+  ],
+  vossTacticalGuide: [
     {
-      category: 'Sad & Heavy',
-      words: [
-        'Depressed',
-        'despondent',
-        'disappointed',
-        'discouraged',
-        'disheartened',
-        'gloomy',
-        'grief-stricken',
-        'heavy-hearted',
-        'helpless',
-        'hopeless',
-        'lonely',
-        'melancholy',
-        'sorrowful',
-        'unhappy',
-      ],
+      tool: 'Late-Night FM DJ Voice',
+      execution:
+        'Slow pace by 15%, lower pitch slightly, inflect downward at the end of sentences. Use for boundaries and de-escalation.',
+      phrasingCue:
+        '"Our topographic survey rates are fixed per site based on field and drafting scope."',
     },
     {
-      category: 'Disconnected & Detached',
-      words: [
-        'Alienated',
-        'aloof',
-        'apathetic',
-        'bored',
-        'detached',
-        'distant',
-        'flat',
-        'indifferent',
-        'numb',
-        'withdrawn',
-      ],
+      tool: 'Mirroring',
+      execution:
+        'Repeat the last 1–3 critical words with an upward, curious lilt, then stay silent for 4 seconds.',
+      phrasingCue:
+        'Client: "We\'re getting killed on consultant costs." → You: "Killed on consultant costs?" (Silence)',
     },
     {
-      category: 'Confused & Unsettled',
-      words: [
-        'Ambivalent',
-        'baffled',
-        'bewildered',
-        'conflicted',
-        'disoriented',
-        'doubtful',
-        'hesitant',
-        'lost',
-        'perplexed',
-        'skeptical',
-        'torn',
-        'unsettled',
-      ],
+      tool: 'Tactical Labeling',
+      execution:
+        'Name their emotion, constraint, or priority neutrally. Never use the word "I" (which triggers defensiveness).',
+      phrasingCue:
+        '"It sounds like..." / "It seems like..." / "It looks like..." + (Pause)',
     },
     {
-      category: 'Vulnerable & Remorseful',
-      words: [
-        'Ashamed',
-        'chagrined',
-        'embarrassed',
-        'flustered',
-        'guilty',
-        'mortified',
-        'regretful',
-        'remorseful',
-        'self-conscious',
-      ],
+      tool: 'Accusation Audit',
+      execution:
+        'List the worst things they might think or feel about your position before they can say them.',
+      phrasingCue:
+        '"You might feel like I\'m being rigid on the upfront topo number..."',
     },
     {
-      category: 'Fatigued & Depleted',
-      words: [
-        'Burned out',
-        'depleted',
-        'drained',
-        'exhausted',
-        'lethargic',
-        'listless',
-        'sleepy',
-        'tired',
-        'weary',
-      ],
+      tool: 'Aiming for "That\'s Right"',
+      execution:
+        'Summarize their world/problem so accurately they say "That\'s right" (breakthrough). Beware "You\'re right" (brush-off to make you stop talking).',
+      phrasingCue:
+        '"So keeping upfront design costs lean while avoiding layout delays on site is the main priority."',
     },
     {
-      category: 'Tense & Agitated',
-      words: [
-        'Agitated',
-        'cranky',
-        'distressed',
-        'edgy',
-        'fidgety',
-        'frazzled',
-        'irritable',
-        'restless',
-        'stressed',
-        'uptight',
-      ],
-    },
-  ] satisfies VocabularyGroup[],
-  fauxFeelingsIntro:
-    'Words that describe what you think someone else is doing to you (such as "I feel ignored" or "I feel attacked") are evaluations disguised as feelings. Translating them into pure feelings and underlying needs keeps conversations open rather than triggering defensiveness.',
-  fauxFeelingsTable: [
-    {
-      fauxFeeling: 'Abandoned / Rejected',
-      trueFeelings: 'Hurt, scared, lonely, sad',
-      unmetNeeds: 'Connection, reassurance, belonging, inclusion',
+      tool: 'Calibrated "How / What" Questions',
+      execution:
+        'Open-ended questions starting with How or What (avoid Why, which sounds accusatory). Invites them to solve your constraint.',
+      phrasingCue:
+        '"What would make direct billing comfortable?" / "How can we structure construction savings so the overall build numbers work?"',
     },
     {
-      fauxFeeling: 'Attacked / Criticized',
-      trueFeelings: 'Scared, anxious, tense, hurt',
-      unmetNeeds: 'Emotional safety, respect, understanding',
+      tool: '"No"-Oriented Questions',
+      execution:
+        'Frame check-ins so saying "No" agrees with you and protects their sense of autonomy.',
+      phrasingCue:
+        '"Would it be a problem to confirm by tomorrow morning?" / "Is it a bad idea to unlock the discount at 3 builds?"',
     },
     {
-      fauxFeeling: 'Dismissed / Invalidated',
-      trueFeelings: 'Frustrated, sad, discouraged',
-      unmetNeeds: 'Empathy, mutuality, to be heard and seen',
+      tool: 'Threshold / Volume Pivot',
+      execution:
+        'Never discount upfront for a promise of future volume. Trade upfront certainty (direct billing) or proven volume (threshold unlock) for rate reductions.',
+      phrasingCue:
+        '"Once we complete 3 builds together in 12 months, that unlocks the $175/$150 construction rates for every subsequent build."',
+    },
+  ],
+  safetyReciprocityCues: [
+    {
+      level: 'Green',
+      subtitle: 'Engaged',
+      signals:
+        'Relaxed posture angled toward you; sustained eye contact & genuine smile; asking questions back; laughing/bantering; extending the thread.',
+      meaning:
+        'Comfortable, engaged, and open to continued rapport or collaboration.',
+      action:
+        'Stay unhurried. Safe to share observation-based appreciation, playful banter, calibrated discovery questions, or a low-pressure invite.',
     },
     {
-      fauxFeeling: 'Ignored / Unimportant',
-      trueFeelings: 'Lonely, sad, uneasy',
-      unmetNeeds: 'Connection, consideration, mattering',
+      level: 'Yellow',
+      subtitle: 'Neutral / Polite',
+      signals:
+        'Polite but brief replies; body angled away; checking phone/watch/clipboard; neutral nod without adding to the thread; delayed/brief text.',
+      meaning:
+        'Busy, tired, distracted, skeptical, or keeping things purely polite/transactional.',
+      action:
+        'Do not escalate or chase. Drop banter or persuasion, keep energy warm and concise, and offer a clean, friendly wrap-up.',
     },
     {
-      fauxFeeling: 'Manipulated / Pressured',
-      trueFeelings: 'Resentful, frustrated, uneasy, guarded',
-      unmetNeeds: 'Autonomy, choice, freedom, trust',
+      level: 'Red',
+      subtitle: 'Boundary / Exit',
+      signals:
+        'Stepping back; closed posture; clipped one-word answers; avoiding eye contact; explicitly stating they are busy, need space, or aren\'t interested.',
+      meaning: 'Clear boundary, overload, or mismatch.',
+      action:
+        'Exit immediately with grace. Honor the first "no" with zero defensiveness, zero self-deprecation, and zero follow-up messages.',
+    },
+  ],
+  practiceTiers: PRACTICE_TIERS,
+  feelingsAndNeeds: {
+    heading: 'NVC Vocabulary: Feelings, Faux Feelings & Universal Needs',
+    formula:
+      '"When [Pure Video-Camera Observation], I feel [True Feeling] because I need/value [Universal Need]. Would you be willing to / How can we [Clear, Doable Request]?"',
+    feelingsMet: [
+      {
+        category: 'Peaceful & Grounded',
+        words: [
+          'Calm',
+          'centered',
+          'comfortable',
+          'content',
+          'fulfilled',
+          'relaxed',
+          'relieved',
+          'secure',
+          'steady',
+          'tranquil',
+        ],
+      },
+      {
+        category: 'Affectionate & Warm',
+        words: [
+          'Appreciative',
+          'compassionate',
+          'friendly',
+          'grateful',
+          'open-hearted',
+          'tender',
+          'warm',
+        ],
+      },
+      {
+        category: 'Engaged & Energized',
+        words: [
+          'Curious',
+          'delighted',
+          'eager',
+          'encouraged',
+          'fascinated',
+          'hopeful',
+          'inspired',
+          'interested',
+          'playful',
+          'invigorated',
+        ],
+      },
+      {
+        category: 'Confident & Empowered',
+        words: [
+          'Assured',
+          'capable',
+          'clear-headed',
+          'confident',
+          'empowered',
+          'proud',
+          'resilient',
+        ],
+      },
+    ],
+    feelingsUnmet: [
+      {
+        category: 'Tense & Agitated',
+        words: [
+          'Agitated',
+          'edgy',
+          'frazzled',
+          'irritable',
+          'overwhelmed',
+          'restless',
+          'stressed',
+          'tense',
+        ],
+      },
+      {
+        category: 'Angry & Frustrated (Alarm-Bell Feelings)',
+        note: 'In NVC, anger is a secondary alarm bell pointing to an evaluation + an underlying vulnerable feeling like hurt, fear, or powerlessness.',
+        words: [
+          'Annoyed',
+          'exasperated',
+          'frustrated',
+          'impatient',
+          'irked',
+          'resentful',
+        ],
+      },
+      {
+        category: 'Afraid & Anxious',
+        words: [
+          'Apprehensive',
+          'guarded',
+          'insecure',
+          'nervous',
+          'scared',
+          'uneasy',
+          'vulnerable',
+          'worried',
+        ],
+      },
+      {
+        category: 'Sad & Heavy',
+        words: [
+          'Disappointed',
+          'discouraged',
+          'disheartened',
+          'grief-stricken',
+          'heavy-hearted',
+          'lonely',
+          'sad',
+        ],
+      },
+      {
+        category: 'Fatigued & Disconnected',
+        words: [
+          'Burned out',
+          'depleted',
+          'detached',
+          'drained',
+          'exhausted',
+          'flat',
+          'numb',
+          'weary',
+        ],
+      },
+    ],
+    fauxFeelingsIntro:
+      'Words that describe what you think someone else is doing to you (evaluations disguised as feelings) trigger defensiveness. Translate them into pure feelings and underlying needs to keep conversations open.',
+    fauxFeelingsTable: [
+      {
+        fauxFeeling: 'Angry (Secondary Alarm Bell)',
+        trueFeelings: 'Hurt, scared, powerless, frustrated, overwhelmed',
+        unmetNeeds: 'Respect, autonomy, fairness, predictability, to be heard',
+      },
+      {
+        fauxFeeling: 'Disrespected / Mistreated',
+        trueFeelings: 'Hurt, frustrated, tense, sad, guarded',
+        unmetNeeds: 'Respect, consideration, fairness, mutuality, acknowledgment',
+      },
+      {
+        fauxFeeling: 'Rushed / Hovered Over',
+        trueFeelings: 'Tense, anxious, annoyed, irritable',
+        unmetNeeds: 'Space, autonomy, unhurried safety, patience, competence',
+      },
+      {
+        fauxFeeling: 'Dismissed / Invalidated',
+        trueFeelings: 'Frustrated, sad, discouraged, lonely',
+        unmetNeeds: 'Empathy, mutuality, understanding, to be seen and heard',
+      },
+      {
+        fauxFeeling: 'Attacked / Misunderstood',
+        trueFeelings: 'Scared, anxious, guarded, hurt, confused',
+        unmetNeeds: 'Emotional safety, clarity, fairness, non-judgment',
+      },
+      {
+        fauxFeeling: 'Taken for Granted / Used',
+        trueFeelings: 'Resentful, tired, disappointed, heavy-hearted',
+        unmetNeeds: 'Reciprocity, appreciation, fairness, partnership',
+      },
+      {
+        fauxFeeling: 'Abandoned / Excluded',
+        trueFeelings: 'Hurt, lonely, sad, insecure',
+        unmetNeeds: 'Inclusion, belonging, connection, consistency, reassurance',
+      },
+      {
+        fauxFeeling: 'Pressured / Cornered',
+        trueFeelings: 'Uneasy, resentful, guarded, tense',
+        unmetNeeds: 'Choice, autonomy, freedom, open exit, trust',
+      },
+    ],
+    universalNeeds: [
+      {
+        category: 'Autonomy & Space',
+        words: [
+          'Choice',
+          'freedom',
+          'independence',
+          'self-determination',
+          'space',
+          'unhurried pacing',
+        ],
+      },
+      {
+        category: 'Connection & Warmth',
+        words: [
+          'Acceptance',
+          'appreciation',
+          'belonging',
+          'closeness',
+          'community',
+          'companionship',
+          'empathy',
+          'inclusion',
+          'mutuality',
+          'respect',
+          'trust',
+          'understanding',
+        ],
+      },
+      {
+        category: 'Safety & Predictability',
+        words: [
+          'Clarity',
+          'consistency',
+          'emotional safety',
+          'order',
+          'predictability',
+          'reassurance',
+          'stability',
+          'steadiness',
+        ],
+      },
+      {
+        category: 'Integrity & Agency',
+        words: [
+          'Authenticity',
+          'competence',
+          'contribution',
+          'fairness',
+          'growth',
+          'honesty',
+          'purpose',
+          'reciprocity',
+          'self-responsibility',
+        ],
+      },
+      {
+        category: 'Physical Bandwidth (PLEASE)',
+        words: [
+          'Rest/sleep',
+          'digestive comfort',
+          'nourishing food',
+          'movement/exercise',
+          'quiet',
+          'recovery',
+        ],
+      },
+    ],
+  },
+};
+
+export const SAFETY_RECIPROCITY_GUIDE = {
+  heading: 'Safety & Reciprocity Calibration Guide',
+  intro:
+    'Use this real-time cue guide to take the guesswork out of reading comfort and interest—prioritizing emotional safety and effortless choice at every step.',
+  cues: QUICK_REFERENCE_DATA.safetyReciprocityCues,
+  mindfulnessCheck: QUICK_REFERENCE_DATA.preInteractionReset,
+};
+
+export const FEELINGS_AND_NEEDS_ADDENDUM = QUICK_REFERENCE_DATA.feelingsAndNeeds;
+
+export const THREE_FOCUS_POCKET_SCRIPTS: Record<
+  LifeFocusArea,
+  Array<{ title: string; cue: string; script: string }>
+> = {
+  conflict: [
+    {
+      title: 'Pause & Slow Down (FM DJ Circuit Breaker)',
+      cue: 'When jaw/chest tightens or voice speeds up',
+      script:
+        '"Let me slow down for a second—I care about this conversation and want to make sure I\'m actually hearing you."',
     },
     {
-      fauxFeeling: 'Misunderstood',
-      trueFeelings: 'Frustrated, anxious, lonely',
-      unmetNeeds: 'Clarity, understanding, empathy',
+      title: 'Label & Validate Before Educating',
+      cue: 'When someone feels offended, hurt, or unheard',
+      script:
+        '"It sounds like that landed pretty harshly, and fairness/respect really matters to you here. Help me understand what matters most about this to you?"',
     },
     {
-      fauxFeeling: 'Taken for Granted',
-      trueFeelings: 'Disappointed, tired, resentful',
-      unmetNeeds: 'Appreciation, reciprocity, mutual care',
+      title: '24-Hour OFNR Boundary + "No"-Oriented Question',
+      cue: 'Before small friction turns into stored resentment',
+      script:
+        '"When calls come in mid-morning while I\'m drafting, I feel pulled in two directions because I want to be present. Would it be a problem if we saved catch-up calls for after 5:00 PM?"',
     },
     {
-      fauxFeeling: 'Unappreciated',
-      trueFeelings: 'Sad, discouraged, heavy-hearted',
-      unmetNeeds: 'Appreciation, acknowledgment, recognition',
+      title: 'Own a Slip Without Shame Spiral',
+      cue: 'Carnegie quick admission + grounded steadiness',
+      script:
+        '"Hey, I realized I jumped in and cut you off earlier when I was rushing. My bad—I\'m listening now."',
     },
-  ] satisfies FauxFeelingRow[],
-  universalNeeds: [
+  ],
+  personal: [
     {
-      category: 'Connection & Belonging',
-      words: [
-        'Acceptance',
-        'affection',
-        'appreciation',
-        'belonging',
-        'closeness',
-        'communication',
-        'community',
-        'companionship',
-        'compassion',
-        'consideration',
-        'consistency',
-        'empathy',
-        'inclusion',
-        'intimacy',
-        'love',
-        'mutuality',
-        'nurturing',
-        'respect',
-        'support',
-        'trust',
-        'understanding',
-        'warmth',
-      ],
+      title: 'Warm Curiosity Opener (No Interviewing)',
+      cue: 'Use their name + follow what lights them up',
+      script:
+        '"Hey [Name], good to meet you. Learning a total station on the fly for a bridge layout sounds intense—what got you thrown into the deep end on that project?"',
     },
     {
-      category: 'Autonomy & Agency',
-      words: [
-        'Choice',
-        'freedom',
-        'independence',
-        'self-determination',
-        'space',
-        'spontaneity',
-        'sovereignty',
-      ],
+      title: 'Observation-Based Compliment (Zero Hook)',
+      cue: 'Notice a specific choice or energy; let it land',
+      script:
+        '"I love that you built those rolling pins entirely out of salvaged van wood—the grain contrast looks sharp."',
     },
     {
-      category: 'Safety & Stability',
-      words: [
-        'Continuity',
-        'emotional safety',
-        'predictability',
-        'protection',
-        'reassurance',
-        'security',
-        'stability',
-        'steadiness',
-      ],
+      title: 'Receive Praise Cleanly (No Deflecting)',
+      cue: 'Pause, smile warmly, accept before pivoting',
+      script:
+        '"Thank you, [Name]—I\'m really glad we could get it set up smoothly."',
     },
     {
-      category: 'Honesty & Integrity',
-      words: [
-        'Authenticity',
-        'candor',
-        'clarity',
-        'congruence',
-        'honesty',
-        'integrity',
-        'self-responsibility',
-        'transparency',
-      ],
+      title: 'Playful Banter + Open-Exit Invite',
+      cue: 'One toss, one pause; 100% freedom to say no',
+      script:
+        '"Biking to the gym in a Squamish downpour? Okay, I see you don\'t mess around. Hey, I\'ve gotta run, but I\'d love to grab coffee sometime if you\'re up for it—totally fine if your week\'s packed."',
+    },
+  ],
+  business: [
+    {
+      title: 'Site Rapport & Pipeline Opener',
+      cue: 'Use names on site; ask about their year before pitching',
+      script:
+        '"Before we dive into numbers, [Name], what does your build pipeline look like heading into 2027?"',
     },
     {
-      category: 'Physical Well-Being',
-      words: [
-        'Air',
-        'food',
-        'hydration',
-        'movement and exercise',
-        'physical comfort',
-        'rest and sleep',
-        'shelter',
-        'touch',
-      ],
+      title: 'Hold Pricing Floor + Calibrated "How/What" Question',
+      cue: 'FM DJ Voice + Voss Tactical Empathy + collaborative steering',
+      script:
+        '"It sounds like carrying consultant invoices directly creates extra cash-flow headaches. Our topo rates reflect the site effort to get Phase 1 right—what would make direct billing comfortable for you?"',
     },
     {
-      category: 'Peace & Ease',
-      words: [
-        'Balance',
-        'beauty',
-        'calm',
-        'ease',
-        'harmony',
-        'order',
-        'peace',
-        'quiet',
-        'spaciousness',
-      ],
+      title: 'Threshold / Volume Pivot (No Unproven Discounts)',
+      cue: 'Trade proven milestone volume for construction rate tiers',
+      script:
+        '"Once we complete 3 builds together in 12 months, that unlocks the $175/$150 construction rates for every subsequent build."',
     },
     {
-      category: 'Meaning & Growth',
-      words: [
-        'Challenge',
-        'competence',
-        'contribution',
-        'creativity',
-        'discovery',
-        'growth',
-        'learning',
-        'purpose',
-        'self-expression',
-      ],
+      title: '"No"-Oriented Schedule Check + Clean Typo Audit',
+      cue: 'Zero needy chasing; upfront Accusation Audit on errors',
+      script:
+        '"No rush—would it be a problem to let me know by tomorrow morning if either owner wants Thursday or Friday, just so I can plan my crew\'s week?"',
     },
-    {
-      category: 'Play & Joy',
-      words: [
-        'Adventure',
-        'celebration',
-        'humor',
-        'joy',
-        'lightness',
-        'play',
-        'relaxation',
-        'stimulation',
-      ],
-    },
-  ] satisfies VocabularyGroup[],
+  ],
 };

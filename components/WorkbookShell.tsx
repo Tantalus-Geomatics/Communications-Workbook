@@ -1,31 +1,33 @@
 'use client';
 
-import React, { useState, useMemo, useCallback } from 'react';
-import { Menu, BookMarked } from 'lucide-react';
+import React, { useCallback, useMemo, useState } from 'react';
+import { BookMarked, Menu } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import SidebarNav from './SidebarNav';
 import ReferenceSheetView from './ReferenceSheetView';
 import DailyPracticeForm from './DailyPracticeForm';
-import WeeklyCalibrationForm from './WeeklyCalibrationForm';
+import AnalyticsAndWeeklyView from './AnalyticsAndWeeklyView';
 import ContextualReferencePanel from './ContextualReferencePanel';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import {
   createDefaultDailyLog,
-  createDefaultWeeklyCalibration,
+  createDefaultWeeklyReviewPlan,
   getTodayIsoDate,
   getWeekStartIsoDate,
   normalizeDailyLog,
-  normalizeWeeklyCalibration,
+  normalizeWeeklyReviewPlan,
   type DailyLogData,
-  type WeeklyCalibrationData,
+  type WeeklyReviewPlan,
   type WorkbookView,
 } from '@/lib/workbook-types';
 import {
-  calculateDailyProgress,
-  calculateWeeklyProgress,
-} from '@/lib/markdown-export';
+  mergeAndDeduplicateDailyLogs,
+  sortDailyLogsChronologically,
+} from '@/lib/analytics';
+import { calculateDailyProgress } from '@/lib/markdown-export';
 import {
   MarkdownImportError,
+  parseDailyLogFromMarkdown,
   parseWorkbookMarkdown,
 } from '@/lib/markdown-import';
 
@@ -35,7 +37,8 @@ export interface ImportFeedback {
 }
 
 const INITIAL_DAILY = createDefaultDailyLog('');
-const INITIAL_WEEKLY = createDefaultWeeklyCalibration('');
+const INITIAL_WEEKLY_REVIEW = createDefaultWeeklyReviewPlan('');
+const INITIAL_HISTORY: DailyLogData[] = [];
 
 export default function WorkbookShell() {
   const [activeView, setActiveView] = useLocalStorage<WorkbookView>(
@@ -44,28 +47,77 @@ export default function WorkbookShell() {
   );
   const [rawDailyLog, setRawDailyLog, clearDailyLog, dailyHydrated] =
     useLocalStorage<DailyLogData>('cmw_daily_log_v1', INITIAL_DAILY);
-  const [rawWeeklyLog, setRawWeeklyLog, clearWeeklyLog, weeklyHydrated] =
-    useLocalStorage<WeeklyCalibrationData>(
-      'cmw_weekly_calibration_v1',
-      INITIAL_WEEKLY
-    );
+  const [
+    rawWeeklyReview,
+    setRawWeeklyReview,
+    clearWeeklyReview,
+    weeklyHydrated,
+  ] = useLocalStorage<WeeklyReviewPlan>(
+    'cmw_weekly_review_v3',
+    INITIAL_WEEKLY_REVIEW
+  );
+  const [
+    rawHistoryLogs,
+    setRawHistoryLogs,
+    clearHistoryLogs,
+    historyHydrated,
+  ] = useLocalStorage<DailyLogData[]>('cmw_log_history_v3', INITIAL_HISTORY);
+  const [sharedAccountabilities, setSharedAccountabilities] =
+    useLocalStorage<string>('cmw_weekly_accountabilities_v3', '');
 
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [desktopRefOpen, setDesktopRefOpen] = useState(true);
   const [mobileRefOpen, setMobileRefOpen] = useState(false);
-  const [importFeedback, setImportFeedback] = useState<ImportFeedback | null>(null);
+  const [importFeedback, setImportFeedback] = useState<ImportFeedback | null>(
+    null
+  );
 
   const effectiveDailyLog = useMemo<DailyLogData>(() => {
     const normalized = normalizeDailyLog(rawDailyLog);
-    if (!dailyHydrated || normalized.date) return normalized;
-    return { ...normalized, date: getTodayIsoDate() };
+    if (!dailyHydrated || normalized.header.date) return normalized;
+    return {
+      ...normalized,
+      header: { ...normalized.header, date: getTodayIsoDate() },
+    };
   }, [dailyHydrated, rawDailyLog]);
 
-  const effectiveWeeklyLog = useMemo<WeeklyCalibrationData>(() => {
-    const normalized = normalizeWeeklyCalibration(rawWeeklyLog);
+  const effectiveWeeklyReview = useMemo<WeeklyReviewPlan>(() => {
+    const normalized = normalizeWeeklyReviewPlan(rawWeeklyReview);
     if (!weeklyHydrated || normalized.weekOf) return normalized;
     return { ...normalized, weekOf: getWeekStartIsoDate() };
-  }, [weeklyHydrated, rawWeeklyLog]);
+  }, [weeklyHydrated, rawWeeklyReview]);
+
+  const effectiveHistoryLogs = useMemo<DailyLogData[]>(() => {
+    if (!Array.isArray(rawHistoryLogs)) return [];
+    return sortDailyLogsChronologically(rawHistoryLogs.map(normalizeDailyLog));
+  }, [rawHistoryLogs]);
+
+  const effectiveWeeklyAccountabilities = useMemo(() => {
+    if (sharedAccountabilities.length > 0) return sharedAccountabilities;
+    if (effectiveDailyLog.weeklyAccountabilities.length > 0) {
+      return effectiveDailyLog.weeklyAccountabilities;
+    }
+    return effectiveWeeklyReview.coreAccountabilities;
+  }, [
+    sharedAccountabilities,
+    effectiveDailyLog.weeklyAccountabilities,
+    effectiveWeeklyReview.coreAccountabilities,
+  ]);
+
+  const handleWeeklyAccountabilitiesChange = useCallback(
+    (value: string) => {
+      setSharedAccountabilities(value);
+      setRawDailyLog((prev) => ({
+        ...normalizeDailyLog(prev),
+        weeklyAccountabilities: value,
+      }));
+      setRawWeeklyReview((prev) => ({
+        ...normalizeWeeklyReviewPlan(prev),
+        coreAccountabilities: value,
+      }));
+    },
+    [setRawDailyLog, setRawWeeklyReview, setSharedAccountabilities]
+  );
 
   const handleDailyChange = useCallback(
     (updater: (prev: DailyLogData) => DailyLogData) => {
@@ -74,22 +126,134 @@ export default function WorkbookShell() {
     [setRawDailyLog]
   );
 
-  const handleWeeklyChange = useCallback(
-    (updater: (prev: WeeklyCalibrationData) => WeeklyCalibrationData) => {
-      setRawWeeklyLog((prev) => updater(normalizeWeeklyCalibration(prev)));
+  const handleWeeklyReviewChange = useCallback(
+    (updater: (prev: WeeklyReviewPlan) => WeeklyReviewPlan) => {
+      setRawWeeklyReview((prev) => updater(normalizeWeeklyReviewPlan(prev)));
     },
-    [setRawWeeklyLog]
+    [setRawWeeklyReview]
   );
 
   const handleClearDaily = () => {
     clearDailyLog();
-    setRawDailyLog(createDefaultDailyLog(getTodayIsoDate()));
+    const blank = createDefaultDailyLog(getTodayIsoDate());
+    blank.weeklyAccountabilities = effectiveWeeklyAccountabilities;
+    setRawDailyLog(blank);
   };
 
-  const handleClearWeekly = () => {
-    clearWeeklyLog();
-    setRawWeeklyLog(createDefaultWeeklyCalibration(getWeekStartIsoDate()));
+  const handleClearWeeklyReview = () => {
+    clearWeeklyReview();
+    const blank = createDefaultWeeklyReviewPlan(getWeekStartIsoDate());
+    blank.coreAccountabilities = effectiveWeeklyAccountabilities;
+    setRawWeeklyReview(blank);
   };
+
+  const handleSaveCurrentDailyToHistory = useCallback(() => {
+    const datedLog: DailyLogData = {
+      ...effectiveDailyLog,
+      weeklyAccountabilities: effectiveWeeklyAccountabilities,
+      header: {
+        ...effectiveDailyLog.header,
+        date: effectiveDailyLog.header.date.trim() || getTodayIsoDate(),
+      },
+    };
+    setRawHistoryLogs((prev) =>
+      mergeAndDeduplicateDailyLogs(
+        Array.isArray(prev) ? prev.map(normalizeDailyLog) : [],
+        [datedLog]
+      )
+    );
+    setImportFeedback({
+      type: 'success',
+      message: `Saved Daily Log (${datedLog.header.date}) to analytics history.`,
+    });
+  }, [effectiveDailyLog, effectiveWeeklyAccountabilities, setRawHistoryLogs]);
+
+  const handleBatchImportLogs = useCallback(
+    (files: Array<{ name: string; content: string }>) => {
+      const parsedLogs: DailyLogData[] = [];
+      const skippedNames: string[] = [];
+
+      for (const file of files) {
+        try {
+          const parsed = parseDailyLogFromMarkdown(file.content);
+          parsedLogs.push(parsed);
+        } catch {
+          skippedNames.push(file.name);
+        }
+      }
+
+      if (parsedLogs.length === 0) {
+        setImportFeedback({
+          type: 'error',
+          message:
+            skippedNames.length > 0
+              ? `Could not import ${skippedNames.length} file(s) (${skippedNames.join(', ')}). Ensure they are Daily Practice Log Markdown exports.`
+              : 'No valid Daily Practice Log Markdown files were selected.',
+        });
+        return;
+      }
+
+      setRawHistoryLogs((prev) =>
+        mergeAndDeduplicateDailyLogs(
+          Array.isArray(prev) ? prev.map(normalizeDailyLog) : [],
+          parsedLogs
+        )
+      );
+
+      setImportFeedback({
+        type: 'success',
+        message:
+          skippedNames.length > 0
+            ? `Imported ${parsedLogs.length} daily log(s) into analytics history (${skippedNames.length} skipped: ${skippedNames.join(', ')}).`
+            : `Imported ${parsedLogs.length} daily log(s) into analytics history.`,
+      });
+    },
+    [setRawHistoryLogs]
+  );
+
+  const handleLoadHistoryLogToDaily = useCallback(
+    (log: DailyLogData) => {
+      const normalized = normalizeDailyLog(log);
+      setRawDailyLog(normalized);
+      if (normalized.weeklyAccountabilities.trim()) {
+        setSharedAccountabilities(normalized.weeklyAccountabilities);
+      }
+      setActiveView('daily');
+      setImportFeedback({
+        type: 'success',
+        message: `Loaded Daily Log${normalized.header.date ? ` (${normalized.header.date})` : ''} into the Daily editor.`,
+      });
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      }
+    },
+    [setActiveView, setRawDailyLog, setSharedAccountabilities]
+  );
+
+  const handleDeleteHistoryLog = useCallback(
+    (dateStr: string, indexFallback: number) => {
+      setRawHistoryLogs((prev) => {
+        const current = sortDailyLogsChronologically(
+          Array.isArray(prev) ? prev.map(normalizeDailyLog) : []
+        );
+        if (dateStr.trim()) {
+          return current.filter((item) => item.header.date !== dateStr);
+        }
+        const reverseTargetIdx = current.length - 1 - indexFallback;
+        return current.filter((_, idx) => idx !== reverseTargetIdx);
+      });
+    },
+    [setRawHistoryLogs]
+  );
+
+  const handleClearHistory = useCallback(() => {
+    clearHistoryLogs();
+    setRawHistoryLogs([]);
+    setImportFeedback({
+      type: 'success',
+      message: 'Cleared all historical daily logs from browser storage.',
+    });
+  }, [clearHistoryLogs, setRawHistoryLogs]);
 
   const handleSelectView = (view: WorkbookView) => {
     setImportFeedback(null);
@@ -103,21 +267,19 @@ export default function WorkbookShell() {
     (content: string, filename: string) => {
       try {
         const parsed = parseWorkbookMarkdown(content);
-        if (parsed.kind === 'daily') {
-          setRawDailyLog(parsed.data);
-          setActiveView('daily');
-          setImportFeedback({
-            type: 'success',
-            message: `Imported Daily Practice Log${parsed.data.date ? ` (${parsed.data.date})` : ''} from "${filename}".`,
-          });
-        } else {
-          setRawWeeklyLog(parsed.data);
-          setActiveView('weekly');
-          setImportFeedback({
-            type: 'success',
-            message: `Imported Weekly Calibration${parsed.data.weekOf ? ` (Week of ${parsed.data.weekOf})` : ''} from "${filename}".`,
-          });
+        setRawDailyLog(parsed.data);
+        if (parsed.data.weeklyAccountabilities.trim()) {
+          setSharedAccountabilities(parsed.data.weeklyAccountabilities);
+          setRawWeeklyReview((prev) => ({
+            ...normalizeWeeklyReviewPlan(prev),
+            coreAccountabilities: parsed.data.weeklyAccountabilities,
+          }));
         }
+        setActiveView('daily');
+        setImportFeedback({
+          type: 'success',
+          message: `Imported Daily Practice Log${parsed.data.header.date ? ` (${parsed.data.header.date})` : ''} from "${filename}".`,
+        });
         if (typeof window !== 'undefined') {
           window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
         }
@@ -131,12 +293,10 @@ export default function WorkbookShell() {
         });
       }
     },
-    [setActiveView, setRawDailyLog, setRawWeeklyLog]
+    [setActiveView, setRawDailyLog, setRawWeeklyReview, setSharedAccountabilities]
   );
 
   const dailyProgress = calculateDailyProgress(effectiveDailyLog);
-  const weeklyProgress = calculateWeeklyProgress(effectiveWeeklyLog);
-
   const isFormView = activeView === 'daily' || activeView === 'weekly';
 
   return (
@@ -146,7 +306,7 @@ export default function WorkbookShell() {
         activeView={activeView}
         onSelectView={handleSelectView}
         dailyProgress={dailyProgress}
-        weeklyProgress={weeklyProgress}
+        historyCount={effectiveHistoryLogs.length}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
@@ -197,7 +357,12 @@ export default function WorkbookShell() {
             {activeView === 'daily' && (
               <DailyPracticeForm
                 data={effectiveDailyLog}
+                weeklyAccountabilities={effectiveWeeklyAccountabilities}
+                onWeeklyAccountabilitiesChange={
+                  handleWeeklyAccountabilitiesChange
+                }
                 onChange={handleDailyChange}
+                onSaveToHistory={handleSaveCurrentDailyToHistory}
                 onClear={handleClearDaily}
                 isHydrated={dailyHydrated}
                 desktopRefOpen={desktopRefOpen}
@@ -211,16 +376,25 @@ export default function WorkbookShell() {
             )}
 
             {activeView === 'weekly' && (
-              <WeeklyCalibrationForm
-                data={effectiveWeeklyLog}
-                onChange={handleWeeklyChange}
-                onClear={handleClearWeekly}
-                isHydrated={weeklyHydrated}
+              <AnalyticsAndWeeklyView
+                historyLogs={effectiveHistoryLogs}
+                weeklyReview={effectiveWeeklyReview}
+                weeklyAccountabilities={effectiveWeeklyAccountabilities}
+                onWeeklyAccountabilitiesChange={
+                  handleWeeklyAccountabilitiesChange
+                }
+                onWeeklyReviewChange={handleWeeklyReviewChange}
+                onClearWeeklyReview={handleClearWeeklyReview}
+                onSaveCurrentDailyToHistory={handleSaveCurrentDailyToHistory}
+                onBatchImportLogs={handleBatchImportLogs}
+                onLoadHistoryLogToDaily={handleLoadHistoryLogToDaily}
+                onDeleteHistoryLog={handleDeleteHistoryLog}
+                onClearHistory={handleClearHistory}
+                isHydrated={weeklyHydrated && historyHydrated}
                 desktopRefOpen={desktopRefOpen}
                 mobileRefOpen={mobileRefOpen}
                 onToggleDesktopRef={() => setDesktopRefOpen((prev) => !prev)}
                 onToggleMobileRef={() => setMobileRefOpen((prev) => !prev)}
-                onImportMarkdown={handleImportMarkdown}
                 importFeedback={importFeedback}
                 onDismissImportFeedback={() => setImportFeedback(null)}
               />
@@ -236,6 +410,7 @@ export default function WorkbookShell() {
           mobileOpen={mobileRefOpen}
           onCloseDesktop={() => setDesktopRefOpen(false)}
           onCloseMobile={() => setMobileRefOpen(false)}
+          activePrimarySkills={effectiveDailyLog.morningRoutine.primarySkills}
         />
       )}
     </div>
