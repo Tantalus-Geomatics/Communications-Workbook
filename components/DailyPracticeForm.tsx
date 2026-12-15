@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   BookmarkPlus,
@@ -10,11 +10,13 @@ import {
   FileUp,
   Printer,
   RotateCcw,
+  Smartphone,
   Target,
   X,
 } from 'lucide-react';
 import type { ImportFeedback } from './WorkbookShell';
 import {
+  coercePhoneUseHours,
   LIFE_FOCUS_AREA_LABELS,
   LIFE_FOCUS_AREA_SHORT_LABELS,
   type DailyLogData,
@@ -28,6 +30,7 @@ import {
   PILLAR_2_SKILLS,
   PRACTICE_TIERS,
 } from '@/lib/workbook-data';
+import { computeTrailing7DayPhoneUse } from '@/lib/analytics';
 import {
   calculateDailyProgress,
   downloadMarkdownFile,
@@ -36,6 +39,7 @@ import {
 
 interface DailyPracticeFormProps {
   data: DailyLogData;
+  historyLogs: DailyLogData[];
   weeklyAccountabilities: string;
   onWeeklyAccountabilitiesChange: (value: string) => void;
   onChange: (updater: (prev: DailyLogData) => DailyLogData) => void;
@@ -159,6 +163,7 @@ function toggleFocusAreaInList(
 
 export default function DailyPracticeForm({
   data,
+  historyLogs,
   weeklyAccountabilities,
   onWeeklyAccountabilitiesChange,
   onChange,
@@ -179,6 +184,10 @@ export default function DailyPracticeForm({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const progress = calculateDailyProgress(data);
+  const trailingPhoneStats = useMemo(
+    () => computeTrailing7DayPhoneUse(historyLogs, data),
+    [historyLogs, data]
+  );
 
   const updateTierField = <K extends keyof DailyTierEntry>(
     tierKey: keyof DailyLogData['tiers'],
@@ -455,7 +464,7 @@ export default function DailyPracticeForm({
             rows={2}
             value={weeklyAccountabilities}
             onChange={(e) => onWeeklyAccountabilitiesChange(e.target.value)}
-            placeholder="Your core focus commitments for this week (e.g., 8:00 PM eating cutoff, 3x gym, open-exit invites, hold $195 topo pricing floor)..."
+            placeholder="Your core focus commitments for this week (e.g., 8:00 PM eating cutoff, 3x exercise, open-exit invitations, hold pricing & scope boundaries)..."
             className={resizableTextareaClass}
           />
           <div className="hidden print:block print-field-value text-sm">
@@ -781,6 +790,72 @@ export default function DailyPracticeForm({
             </h3>
           </div>
 
+          {/* Daily Phone Use Recorder + 7-Day Rolling Average */}
+          <div className="rounded-lg border border-[#C7D7EA] bg-[#EFF4FA]/70 p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Smartphone className="h-4 w-4 text-[#1E3A5F]" />
+                <label
+                  htmlFor="morning-phone-use-hours"
+                  className="text-xs font-bold text-[#1E3A5F]"
+                >
+                  Daily Phone Use (Hours)
+                </label>
+              </div>
+              <span
+                data-testid="weekly-phone-avg-badge"
+                className="inline-flex items-center rounded-full border border-[#99D5CF] bg-white px-2.5 py-0.5 text-[11px] font-semibold font-mono tabular-nums text-[#134E4A]"
+              >
+                {trailingPhoneStats.avgPhoneUseHours !== null
+                  ? `7-Day Avg: ${trailingPhoneStats.avgPhoneUseHours} hrs/day (${trailingPhoneStats.loggedDays} day${trailingPhoneStats.loggedDays === 1 ? '' : 's'} logged)`
+                  : 'No phone use logged in last 7 days'}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+              <div>
+                <input
+                  id="morning-phone-use-hours"
+                  type="number"
+                  min="0"
+                  max="24"
+                  step="0.25"
+                  value={
+                    data.morningRoutine.phoneUseHours === ''
+                      ? ''
+                      : String(data.morningRoutine.phoneUseHours)
+                  }
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (raw === '' && e.currentTarget.validity.badInput) {
+                      return;
+                    }
+                    const nextVal =
+                      raw === '' ? '' : coercePhoneUseHours(raw);
+                    if (raw !== '' && nextVal === '') return;
+                    onChange((prev) => ({
+                      ...prev,
+                      morningRoutine: {
+                        ...prev.morningRoutine,
+                        phoneUseHours: nextVal,
+                      },
+                    }));
+                  }}
+                  placeholder="e.g., 2.5"
+                  className={`${inputBaseClass} font-mono tabular-nums print:hidden`}
+                />
+                <div className="hidden print:block print-field-value text-sm font-mono tabular-nums">
+                  {typeof data.morningRoutine.phoneUseHours === 'number'
+                    ? `${data.morningRoutine.phoneUseHours} hrs`
+                    : ' '}
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-[#334155]">
+                Log yesterday&apos;s or today&apos;s screen time in hours (0–24). Updates your trailing 7-day average automatically.
+              </p>
+            </div>
+          </div>
+
           {/* 1. Active Focus Areas Today */}
           <fieldset className="space-y-2.5">
             <legend className="text-xs font-bold text-[#1E293B]">
@@ -878,7 +953,7 @@ export default function DailyPracticeForm({
 
               <div className="rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] p-3.5 space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wide text-[#1D5C59]">
-                  Pillar 2: Warmth, Influence &amp; Presence (Skills 5–8)
+                  Pillar 2: Warmth &amp; Playful Connection (Skills 5–8)
                 </p>
                 <div className="space-y-1.5">
                   {PILLAR_2_SKILLS.map((skill) => {
@@ -996,7 +1071,7 @@ export default function DailyPracticeForm({
                       },
                     }))
                   }
-                  placeholder="Friends, gym/woodshop chat, playful banter, or open-exit invite..."
+                  placeholder="Friends, group outings, shared spaces, playful banter, or open-exit invite..."
                   className={resizableTextareaClass}
                 />
                 <div className="hidden print:block print-field-value text-sm">
@@ -1033,7 +1108,7 @@ export default function DailyPracticeForm({
                       },
                     }))
                   }
-                  placeholder="Builder call, topo pricing floor, site rapport, or schedule follow-up..."
+                  placeholder="Client call, scope/fee boundary, staff rapport, or schedule follow-up..."
                   className={resizableTextareaClass}
                 />
                 <div className="hidden print:block print-field-value text-sm">
@@ -1138,7 +1213,7 @@ export default function DailyPracticeForm({
                   <strong className="font-semibold text-[#1E3A5F]">
                     Client &amp; Business Boundary:{' '}
                   </strong>
-                  Peer-to-peer FM DJ pace; lead with tactical empathy while{' '}
+                  Calm, downward-inflecting peer pace; lead with empathy while{' '}
                   <em>holding pricing &amp; scope boundaries.</em>
                 </span>
               </label>

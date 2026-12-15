@@ -22,13 +22,13 @@ const NAV_ITEMS: Array<{
   {
     id: 'reference',
     label: 'Reference Sheet',
-    subtitle: 'NVC + Carnegie + Voss Guide',
+    subtitle: 'Unified 8-Skill & Literacy Guide',
     icon: BookOpen,
   },
   {
     id: 'daily',
     label: 'Daily Practice Log',
-    subtitle: 'Somatic, Morning & Tiers',
+    subtitle: 'Somatic, Phone & Tiers',
     icon: CalendarCheck2,
   },
   {
@@ -58,7 +58,7 @@ export default function SidebarNav({
         <div className="flex items-start justify-between gap-3 px-6 pt-7 pb-6 border-b border-[#E2E8F0]">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.06em] text-[#1D5C59]">
-              Deliberate Practice V3
+              Deliberate Practice V4
             </p>
             <h1 className="mt-1 text-[17px] font-bold tracking-tight text-[#0F172A] leading-snug">
               Communication Mastery

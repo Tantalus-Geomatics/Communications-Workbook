@@ -1,6 +1,7 @@
 import {
   coerceFocusArea,
   coerceFocusAreaList,
+  coercePhoneUseHours,
   coerceReciprocityCue,
   coerceScore1To10,
   coerceSkillList,
@@ -311,6 +312,17 @@ export function parseDailyLogFromMarkdown(markdown: string): DailyLogData {
     }
 
     // Part A: Morning Micro-Routine Intentions & Boundaries
+    const phoneUseMatch = line.match(
+      /^\s*(?:-\s+|\d+\.\s+)?\*\*Daily Phone Use \(Hours\):\*\*\s*(.*)$/
+    );
+    if (phoneUseMatch) {
+      commitActiveField();
+      result.morningRoutine.phoneUseHours = coercePhoneUseHours(
+        cleanFieldValue(phoneUseMatch[1])
+      );
+      continue;
+    }
+
     const activeFocusAreasMatch = line.match(
       /^\s*1\.\s+\*\*Active Focus Areas Today:\*\*\s*(.*)$/
     );

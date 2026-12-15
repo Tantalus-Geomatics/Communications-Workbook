@@ -12,12 +12,20 @@ export interface DailyTrendPoint {
   hoursSlept: number | null;
   digestiveComfortScore: number | null;
   overallEnergy: number | null;
+  phoneUseHours: number | null;
   yesterdayEatingCutoffTime: string;
   eatingCutoffMinutes: number | null;
   yesterdayFoods: string;
   legacyDigestiveNotes: string;
   scheduleMetCount: number;
   scheduleTrackedCount: number;
+}
+
+export interface WeeklyPhoneUseStat {
+  weekStart: string;
+  weekEnd: string;
+  avgPhoneUseHours: number;
+  loggedDays: number;
 }
 
 export interface CutoffBucketStats {
@@ -41,6 +49,9 @@ export interface AnalyticsSummary {
   avgSleepHours: number | null;
   avgDigestiveComfort: number | null;
   avgEnergy: number | null;
+  avgPhoneUseHours: number | null;
+  phoneUseLoggedDays: number;
+  weeklyPhoneUse: WeeklyPhoneUseStat[];
   scheduleAdherenceRate: number | null;
   scheduleMetTotal: number;
   scheduleTrackedTotal: number;
@@ -121,6 +132,18 @@ function shiftIsoDate(isoDate: string, deltaDays: number): string {
   return `${y}-${m}-${d}`;
 }
 
+function getMondayIsoDate(isoDate: string): string | null {
+  const match = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return null;
+  const year = Number.parseInt(match[1], 10);
+  const month = Number.parseInt(match[2], 10) - 1;
+  const day = Number.parseInt(match[3], 10);
+  const dt = new Date(Date.UTC(year, month, day));
+  const dayOfWeek = dt.getUTCDay(); // 0 = Sun, 1 = Mon, ...
+  const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+  return shiftIsoDate(isoDate, diffToMonday);
+}
+
 export function sortDailyLogsChronologically(logs: DailyLogData[]): DailyLogData[] {
   return [...logs].sort((a, b) => a.header.date.localeCompare(b.header.date));
 }
@@ -168,12 +191,40 @@ export function filterLogsByDateRange(
   });
 }
 
+export function computeTrailing7DayPhoneUse(
+  historyLogs: DailyLogData[],
+  currentDailyLog: DailyLogData
+): { avgPhoneUseHours: number | null; loggedDays: number } {
+  const currentDate = currentDailyLog.header.date.trim();
+  const validCurrentDate = /^\d{4}-\d{2}-\d{2}$/.test(currentDate)
+    ? currentDate
+    : undefined;
+
+  const merged = mergeAndDeduplicateDailyLogs(historyLogs, [currentDailyLog]);
+  const windowLogs = filterLogsByDateRange(merged, '7d', validCurrentDate);
+
+  const phoneVals: number[] = [];
+  for (const log of windowLogs) {
+    const val = log.morningRoutine.phoneUseHours;
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      phoneVals.push(val);
+    }
+  }
+
+  return {
+    avgPhoneUseHours: computeAverage(phoneVals),
+    loggedDays: phoneVals.length,
+  };
+}
+
 export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary {
   const sorted = sortDailyLogsChronologically(logs);
 
   const sleepVals: number[] = [];
   const giVals: number[] = [];
   const energyVals: number[] = [];
+  const phoneVals: number[] = [];
+  const phoneByWeek = new Map<string, number[]>();
 
   let scheduleMetTotal = 0;
   let scheduleTrackedTotal = 0;
@@ -222,7 +273,8 @@ export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary 
   const trendPoints: DailyTrendPoint[] = [];
 
   for (const log of sorted) {
-    const dateLabel = log.header.date.trim() || 'Undated';
+    const rawDate = log.header.date.trim();
+    const dateLabel = rawDate || 'Undated';
     const sleepNum = parseNumericHours(log.header.hoursSlept);
     const giNum =
       typeof log.header.digestiveComfortScore === 'number'
@@ -232,10 +284,24 @@ export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary 
       typeof log.header.overallEnergy === 'number'
         ? log.header.overallEnergy
         : null;
+    const phoneNum =
+      typeof log.morningRoutine.phoneUseHours === 'number' &&
+      Number.isFinite(log.morningRoutine.phoneUseHours)
+        ? log.morningRoutine.phoneUseHours
+        : null;
 
     if (sleepNum !== null) sleepVals.push(sleepNum);
     if (giNum !== null) giVals.push(giNum);
     if (energyNum !== null) energyVals.push(energyNum);
+    if (phoneNum !== null) {
+      phoneVals.push(phoneNum);
+      const mondayIso = getMondayIsoDate(rawDate);
+      if (mondayIso) {
+        const existingWeek = phoneByWeek.get(mondayIso) ?? [];
+        existingWeek.push(phoneNum);
+        phoneByWeek.set(mondayIso, existingWeek);
+      }
+    }
 
     const anchors = [
       { time: log.workload.startTime, met: log.workload.startTimeMet },
@@ -276,6 +342,7 @@ export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary 
       hoursSlept: sleepNum,
       digestiveComfortScore: giNum,
       overallEnergy: energyNum,
+      phoneUseHours: phoneNum,
       yesterdayEatingCutoffTime: log.header.yesterdayEatingCutoffTime.trim(),
       eatingCutoffMinutes: cutoffMinutes,
       yesterdayFoods: log.header.yesterdayFoods.trim(),
@@ -348,6 +415,15 @@ export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary 
     }
   }
 
+  const weeklyPhoneUse: WeeklyPhoneUseStat[] = Array.from(phoneByWeek.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([weekStart, vals]) => ({
+      weekStart,
+      weekEnd: shiftIsoDate(weekStart, 6),
+      avgPhoneUseHours: computeAverage(vals) ?? 0,
+      loggedDays: vals.length,
+    }));
+
   const earlyStats: CutoffBucketStats = {
     count: earlyCount,
     avgGI: computeAverage(earlyGI),
@@ -411,6 +487,9 @@ export function computeAnalyticsSummary(logs: DailyLogData[]): AnalyticsSummary 
     avgSleepHours: computeAverage(sleepVals),
     avgDigestiveComfort: computeAverage(giVals),
     avgEnergy: computeAverage(energyVals),
+    avgPhoneUseHours: computeAverage(phoneVals),
+    phoneUseLoggedDays: phoneVals.length,
+    weeklyPhoneUse,
     scheduleAdherenceRate,
     scheduleMetTotal,
     scheduleTrackedTotal,

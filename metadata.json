@@ -1,6 +1,6 @@
 {
   "name": "Communication Mastery Workbook",
-  "description": "An interactive deliberate practice workbook for mastering the four core communication micro-skills, daily progressive tier logs, and weekly calibration.",
+  "description": "A deliberate practice workbook for 8 unified communication skills, daily somatic & phone-use tracking, progressive practice tiers, and 5-minute weekly analytics reviews.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

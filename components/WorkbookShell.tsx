@@ -357,6 +357,7 @@ export default function WorkbookShell() {
             {activeView === 'daily' && (
               <DailyPracticeForm
                 data={effectiveDailyLog}
+                historyLogs={effectiveHistoryLogs}
                 weeklyAccountabilities={effectiveWeeklyAccountabilities}
                 onWeeklyAccountabilitiesChange={
                   handleWeeklyAccountabilitiesChange

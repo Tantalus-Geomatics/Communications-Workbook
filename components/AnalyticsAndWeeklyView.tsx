@@ -17,6 +17,7 @@ import {
   History,
   Printer,
   RotateCcw,
+  Smartphone,
   Sparkles,
   Target,
   Trash2,
@@ -303,6 +304,226 @@ function SomaticTrendSvgChart({ points }: { points: DailyTrendPoint[] }) {
               points.length > 1 ? plotWidth / (points.length - 1) : 60;
             return (
               <g key={`${pt.date}-${idx}`}>
+                {hoveredIndex === idx && (
+                  <line
+                    x1={x}
+                    y1={padTop}
+                    x2={x}
+                    y2={padTop + plotHeight}
+                    stroke="#94A3B8"
+                    strokeWidth="1"
+                    strokeDasharray="2 2"
+                  />
+                )}
+                {showLabel && (
+                  <text
+                    x={x}
+                    y={height - 10}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fill="#475569"
+                    fontFamily="monospace"
+                  >
+                    {formatShortAxisDate(pt.date)}
+                  </text>
+                )}
+                <rect
+                  x={x - colWidth / 2}
+                  y={padTop}
+                  width={Math.max(16, colWidth)}
+                  height={plotHeight + 20}
+                  fill="transparent"
+                  onMouseEnter={() => setHoveredIndex(idx)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                />
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function PhoneUseTrendSvgChart({
+  points,
+  avgPhoneUseHours,
+}: {
+  points: DailyTrendPoint[];
+  avgPhoneUseHours: number | null;
+}) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+
+  const loggedPoints = points.filter((p) => p.phoneUseHours !== null);
+
+  if (points.length === 0 || loggedPoints.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 text-center text-xs text-[#475569]">
+        Batch-import or save Daily Practice Logs with Daily Phone Use Hours to visualize screen-time trends and Monday–Sunday weekly averages.
+      </div>
+    );
+  }
+
+  const maxLogged = Math.max(...loggedPoints.map((p) => p.phoneUseHours ?? 0));
+  const yMax = Math.max(4, Math.ceil(maxLogged));
+  const tickStep = yMax <= 6 ? 1 : yMax <= 12 ? 2 : yMax <= 18 ? 3 : 4;
+  const ticks: number[] = [];
+  for (let t = 0; t <= yMax; t += tickStep) {
+    ticks.push(t);
+  }
+  if (ticks[ticks.length - 1] !== yMax) {
+    ticks.push(yMax);
+  }
+
+  const width = 680;
+  const height = 210;
+  const padLeft = 36;
+  const padRight = 20;
+  const padTop = 18;
+  const padBottom = 34;
+  const plotWidth = width - padLeft - padRight;
+  const plotHeight = height - padTop - padBottom;
+
+  const getX = (index: number) => {
+    if (points.length === 1) return padLeft + plotWidth / 2;
+    return padLeft + (index / (points.length - 1)) * plotWidth;
+  };
+
+  const getY = (val: number) => {
+    const clamped = Math.max(0, Math.min(yMax, val));
+    return padTop + plotHeight - (clamped / yMax) * plotHeight;
+  };
+
+  const coords: Array<{ idx: number; x: number; y: number; value: number }> = [];
+  let path = '';
+  let openSegment = false;
+
+  points.forEach((pt, idx) => {
+    const val = pt.phoneUseHours;
+    if (val === null) {
+      openSegment = false;
+      return;
+    }
+    const x = getX(idx);
+    const y = getY(val);
+    coords.push({ idx, x, y, value: val });
+    path += `${openSegment ? 'L' : 'M'} ${x.toFixed(1)} ${y.toFixed(1)} `;
+    openSegment = true;
+  });
+
+  const labelStep = points.length <= 8 ? 1 : Math.ceil(points.length / 7);
+  const inspectedPoint =
+    hoveredIndex !== null && points[hoveredIndex] ? points[hoveredIndex] : null;
+  const avgY = avgPhoneUseHours !== null ? getY(avgPhoneUseHours) : null;
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#1D5C59]">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#1D5C59]" />
+            Daily Phone Use (hrs)
+          </span>
+          {avgPhoneUseHours !== null && (
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#475569]">
+              <span className="w-4 border-t-2 border-dashed border-[#64748B]" />
+              Window Avg ({avgPhoneUseHours}h)
+            </span>
+          )}
+        </div>
+        <span className="font-mono text-[11px] text-[#475569]">
+          {inspectedPoint ? (
+            <>
+              <strong className="text-[#0F172A]">{inspectedPoint.date}:</strong>{' '}
+              {inspectedPoint.phoneUseHours !== null
+                ? `Phone: ${inspectedPoint.phoneUseHours} hrs`
+                : 'Not logged'}
+            </>
+          ) : (
+            `Scale 0–${yMax} hrs · Hover a day to inspect values`
+          )}
+        </span>
+      </div>
+
+      <div className="w-full overflow-x-auto">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label="Daily Phone Use hours trend chart"
+          className="w-full min-w-[460px] h-auto select-none"
+        >
+          {ticks.map((tick) => {
+            const y = getY(tick);
+            return (
+              <g key={tick}>
+                <line
+                  x1={padLeft}
+                  y1={y}
+                  x2={width - padRight}
+                  y2={y}
+                  stroke="#E2E8F0"
+                  strokeWidth="1"
+                  strokeDasharray={tick === 0 ? undefined : '3 3'}
+                />
+                <text
+                  x={padLeft - 8}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fontSize="10"
+                  fill="#64748B"
+                  fontFamily="monospace"
+                >
+                  {tick}h
+                </text>
+              </g>
+            );
+          })}
+
+          {avgY !== null && (
+            <line
+              x1={padLeft}
+              y1={avgY}
+              x2={width - padRight}
+              y2={avgY}
+              stroke="#64748B"
+              strokeWidth="1.5"
+              strokeDasharray="5 4"
+            />
+          )}
+
+          {path.trim() && (
+            <path
+              d={path.trim()}
+              fill="none"
+              stroke="#1D5C59"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          )}
+
+          {coords.map((c) => (
+            <circle
+              key={`phone-${c.idx}`}
+              cx={c.x}
+              cy={c.y}
+              r={hoveredIndex === c.idx ? 5.5 : 3.8}
+              fill="#1D5C59"
+              stroke="#FFFFFF"
+              strokeWidth="1.5"
+            >
+              <title>{`${points[c.idx].date}: ${c.value} hrs`}</title>
+            </circle>
+          ))}
+
+          {points.map((pt, idx) => {
+            const x = getX(idx);
+            const showLabel =
+              idx === 0 || idx === points.length - 1 || idx % labelStep === 0;
+            const colWidth =
+              points.length > 1 ? plotWidth / (points.length - 1) : 60;
+            return (
+              <g key={`phone-axis-${pt.date}-${idx}`}>
                 {hoveredIndex === idx && (
                   <line
                     x1={x}
@@ -685,7 +906,7 @@ export default function AnalyticsAndWeeklyView({
           </span>
           {summary.totalLogs === 0 && (
             <span className="text-[#9A3412] font-medium">
-              Tip: Click &ldquo;Batch Import .md Daily Logs&rdquo; to load historical V1, V2, or V3 exports.
+              Tip: Click &ldquo;Batch Import .md Daily Logs&rdquo; to load historical V1, V2, V3, or V4 exports.
             </span>
           )}
         </div>
@@ -765,6 +986,11 @@ export default function AnalyticsAndWeeklyView({
                             ? `${log.header.overallEnergy}/10`
                             : '—'}
                         </span>
+                        {typeof log.morningRoutine.phoneUseHours === 'number' && (
+                          <span className="text-[#475569]">
+                            Phone: {log.morningRoutine.phoneUseHours}h
+                          </span>
+                        )}
                         {log.header.yesterdayEatingCutoffTime && (
                           <span className="text-[#1D5C59] font-medium">
                             Cutoff: {log.header.yesterdayEatingCutoffTime}
@@ -802,18 +1028,18 @@ export default function AnalyticsAndWeeklyView({
         <h3 id="analytics-kpi-heading" className="text-lg font-bold text-[#0F172A]">
           Somatic, Schedule &amp; Practice Overview
         </h3>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
             <span className="text-[11px] font-semibold text-[#475569]">Avg Sleep</span>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#1E3A5F]">
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#1E3A5F]">
               {summary.avgSleepHours !== null ? `${summary.avgSleepHours}h` : '—'}
             </p>
             <p className="text-[11px] text-[#64748B]">Hours per night</p>
           </div>
 
-          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-1">
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
             <span className="text-[11px] font-semibold text-[#475569]">Avg GI Comfort</span>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#1D5C59]">
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#1D5C59]">
               {summary.avgDigestiveComfort !== null
                 ? `${summary.avgDigestiveComfort}/10`
                 : '—'}
@@ -821,19 +1047,31 @@ export default function AnalyticsAndWeeklyView({
             <p className="text-[11px] text-[#64748B]">Numeric 1–10 logs</p>
           </div>
 
-          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-1">
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
             <span className="text-[11px] font-semibold text-[#475569]">Avg Energy</span>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#B45309]">
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#B45309]">
               {summary.avgEnergy !== null ? `${summary.avgEnergy}/10` : '—'}
             </p>
             <p className="text-[11px] text-[#64748B]">Overall daily rating</p>
           </div>
 
-          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-1">
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
+            <span className="text-[11px] font-semibold text-[#475569]">Avg Phone Use</span>
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#0F172A]">
+              {summary.avgPhoneUseHours !== null ? `${summary.avgPhoneUseHours}h` : '—'}
+            </p>
+            <p className="text-[11px] text-[#64748B]">
+              {summary.phoneUseLoggedDays > 0
+                ? `${summary.phoneUseLoggedDays} day${summary.phoneUseLoggedDays === 1 ? '' : 's'} logged`
+                : 'Hours per day'}
+            </p>
+          </div>
+
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
             <span className="text-[11px] font-semibold text-[#475569]">
               Schedule Adherence
             </span>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#0F172A]">
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#0F172A]">
               {summary.scheduleAdherenceRate !== null
                 ? `${summary.scheduleAdherenceRate}%`
                 : '—'}
@@ -845,11 +1083,11 @@ export default function AnalyticsAndWeeklyView({
             </p>
           </div>
 
-          <div className="print-section col-span-2 sm:col-span-1 rounded-xl border border-[#CBD5E1] bg-white p-4 space-y-1">
+          <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-3.5 sm:p-4 space-y-1">
             <span className="text-[11px] font-semibold text-[#475569]">
               Tier Practice Reps
             </span>
-            <p className="text-2xl font-bold font-mono tabular-nums text-[#134E4A]">
+            <p className="text-xl sm:text-2xl lg:text-xl font-bold font-mono tabular-nums text-[#134E4A]">
               {summary.totalTierReps}
             </p>
             <p className="text-[11px] text-[#64748B]">Across Tiers 1–4</p>
@@ -875,6 +1113,69 @@ export default function AnalyticsAndWeeklyView({
         </div>
 
         <SomaticTrendSvgChart points={summary.trendPoints} />
+      </section>
+
+      {/* Daily Phone Use & Weekly Averages */}
+      <section
+        aria-labelledby="phone-use-heading"
+        className="print-section rounded-xl border border-[#CBD5E1] bg-white p-5 sm:p-6 space-y-5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E8F0] pb-3">
+          <div className="flex items-center gap-2">
+            <Smartphone className="h-4 w-4 text-[#1D5C59]" />
+            <h3 id="phone-use-heading" className="text-base font-bold text-[#0F172A]">
+              Daily Phone Use &amp; Weekly Averages
+            </h3>
+          </div>
+          <span className="text-xs text-[#475569]">
+            Daily hours logged &amp; Monday–Sunday weekly averages
+          </span>
+        </div>
+
+        <PhoneUseTrendSvgChart
+          points={summary.trendPoints}
+          avgPhoneUseHours={summary.avgPhoneUseHours}
+        />
+
+        <div className="space-y-2 pt-2 border-t border-[#E2E8F0]">
+          <h4 className="text-xs font-bold text-[#0F172A]">
+            Weekly Phone Use Breakdown (Mon–Sun)
+          </h4>
+          <div className="overflow-x-auto rounded-lg border border-[#CBD5E1]">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#F8FAFC] border-b border-[#CBD5E1] text-[#334155]">
+                <tr>
+                  <th className="px-3 py-2 font-bold">Week (Mon–Sun)</th>
+                  <th className="px-3 py-2 font-bold">Avg Phone Use</th>
+                  <th className="px-3 py-2 font-bold">Logged Days</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E2E8F0]">
+                {summary.weeklyPhoneUse.length === 0 ? (
+                  <tr>
+                    <td colSpan={3} className="px-3 py-3 text-center text-[#64748B]">
+                      No phone use hours logged in the selected window yet.
+                    </td>
+                  </tr>
+                ) : (
+                  summary.weeklyPhoneUse.map((week) => (
+                    <tr key={week.weekStart} className="hover:bg-[#F8FAFC]">
+                      <td className="px-3 py-2 font-mono font-semibold text-[#0F172A] whitespace-nowrap">
+                        {week.weekStart} to {week.weekEnd}
+                      </td>
+                      <td className="px-3 py-2 font-mono font-semibold text-[#1D5C59] whitespace-nowrap">
+                        {week.avgPhoneUseHours} hrs/day
+                      </td>
+                      <td className="px-3 py-2 font-mono text-[#475569] whitespace-nowrap">
+                        {week.loggedDays} day{week.loggedDays === 1 ? '' : 's'}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       {/* Eating Cut-Off & Food Correlation */}
@@ -973,13 +1274,14 @@ export default function AnalyticsAndWeeklyView({
                 <th className="px-3 py-2.5 font-bold">GI (1–10)</th>
                 <th className="px-3 py-2.5 font-bold">Sleep</th>
                 <th className="px-3 py-2.5 font-bold">Energy</th>
+                <th className="px-3 py-2.5 font-bold">Phone</th>
                 <th className="px-3 py-2.5 font-bold">Schedule Met</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#E2E8F0]">
               {summary.trendPoints.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-3 py-4 text-center text-[#64748B]">
+                  <td colSpan={8} className="px-3 py-4 text-center text-[#64748B]">
                     No logs in the selected range yet.
                   </td>
                 </tr>
@@ -1028,6 +1330,9 @@ export default function AnalyticsAndWeeklyView({
                       </td>
                       <td className="px-3 py-2.5 font-mono text-[#334155] whitespace-nowrap">
                         {pt.overallEnergy !== null ? `${pt.overallEnergy}/10` : '—'}
+                      </td>
+                      <td className="px-3 py-2.5 font-mono text-[#334155] whitespace-nowrap">
+                        {pt.phoneUseHours !== null ? `${pt.phoneUseHours}h` : '—'}
                       </td>
                       <td className="px-3 py-2.5 font-mono text-[#334155] whitespace-nowrap">
                         {pt.scheduleTrackedCount > 0
@@ -1444,7 +1749,7 @@ export default function AnalyticsAndWeeklyView({
               rows={3}
               value={weeklyAccountabilities}
               onChange={(e) => onWeeklyAccountabilitiesChange(e.target.value)}
-              placeholder="Write 2–4 concrete behavioral & somatic accountabilities for next week (e.g., 8:00 PM eating cutoff 5/7 days, hold $195 topo rates with Voss How/What questions, 2 open-exit social invites)..."
+              placeholder="Write 2–4 concrete behavioral & somatic accountabilities for next week (e.g., 8:00 PM eating cutoff 5/7 days, hold pricing & scope boundaries with collaborative How/What questions, 2 open-exit invitations)..."
               className={resizableTextareaClass}
             />
             <div className="hidden print:block print-field-value text-sm">

@@ -2,8 +2,6 @@ export type WorkbookView = 'reference' | 'daily' | 'weekly';
 
 export type LifeFocusArea = 'conflict' | 'personal' | 'business';
 
-export type FrameworkSource = 'nvc' | 'carnegie' | 'voss';
-
 export type MicroSkillName =
   | 'Somatic & Tone Catching'
   | 'Observation Without Evaluation'
@@ -22,6 +20,16 @@ export interface FocusAreaExample {
   unifiedConstructive: string;
 }
 
+export interface TacticalMoveItem {
+  title: string;
+  summary: string;
+}
+
+export interface CommonPitfallItem {
+  title: string;
+  description: string;
+}
+
 export interface CoreMicroSkill {
   id: string;
   number: number;
@@ -29,44 +37,35 @@ export interface CoreMicroSkill {
   pillar: 'conflict' | 'connection';
   tagline: string;
   fullHeading: string;
-  nvcPrinciple: {
-    title: string;
-    summary: string;
-  };
-  carnegiePrinciple: {
-    title: string;
-    summary: string;
-  };
-  vossTactic: {
-    title: string;
-    summary: string;
-  };
+  quickCue: string;
+  corePrinciples: string[];
+  tacticalMoves: TacticalMoveItem[];
   focusAreaExamples: Record<LifeFocusArea, FocusAreaExample[]>;
   howToApply: string[];
-  quickCue: string;
+  commonPitfalls: CommonPitfallItem[];
 }
 
-export interface RealTimeLoopStep {
-  stepNumber: number;
-  title: string;
-  subtitle: string;
-  bullets: Array<{
-    label: string;
-    detail: string;
-  }>;
+export interface PreInteractionResetStep {
+  step: string;
+  checkFor: string;
+  resetAction: string;
 }
 
 export interface PreInteractionReset {
   title: string;
   duration: string;
   lead: string;
-  steps: Array<{
-    label: string;
-    detail: string;
-  }>;
+  steps: PreInteractionResetStep[];
 }
 
-export interface CarnegiePrincipleGroup {
+export interface RealTimeLoopStep {
+  stepNumber: number;
+  title: string;
+  objective: string;
+  action: string;
+}
+
+export interface CheatSheetPartAGroup {
   id: string;
   title: string;
   items: Array<{
@@ -75,10 +74,10 @@ export interface CarnegiePrincipleGroup {
   }>;
 }
 
-export interface VossTacticEntry {
-  tool: string;
-  execution: string;
-  phrasingCue: string;
+export interface CheatSheetPartBMove {
+  move: string;
+  howAndWhen: string;
+  genericStem: string;
 }
 
 export interface SafetyReciprocityCue {
@@ -122,16 +121,17 @@ export interface FeelingsAndNeedsVocabulary {
   feelingsUnmet: VocabularyGroup[];
   fauxFeelingsIntro: string;
   fauxFeelingsTable: FauxFeelingRow[];
+  universalNeedsIntro: string;
   universalNeeds: VocabularyGroup[];
 }
 
 export interface QuickReferenceData {
   preInteractionReset: PreInteractionReset;
   realTimeLoop: RealTimeLoopStep[];
-  carnegiePlaybook: CarnegiePrincipleGroup[];
-  vossTacticalGuide: VossTacticEntry[];
   safetyReciprocityCues: SafetyReciprocityCue[];
   practiceTiers: PracticeTierInfo[];
+  cheatSheetPartA: CheatSheetPartAGroup[];
+  cheatSheetPartB: CheatSheetPartBMove[];
   feelingsAndNeeds: FeelingsAndNeedsVocabulary;
 }
 
@@ -170,6 +170,7 @@ export interface DailyWorkloadAnchors {
 }
 
 export interface DailyMorningRoutine {
+  phoneUseHours: number | '';
   activeFocusAreas: LifeFocusArea[];
   primarySkills: MicroSkillName[];
   targetInteractions: {
@@ -351,6 +352,23 @@ export function coerceScore1To10(value: unknown): number | '' {
   return '';
 }
 
+export function coercePhoneUseHours(value: unknown): number | '' {
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value) || value < 0 || value > 24) return '';
+    return Math.round(value * 100) / 100;
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    if (!trimmed) return '';
+    const match = trimmed.match(/^(\d+(?:\.\d+)?)(?:\s*(?:hrs?|hours?))?$/i);
+    if (!match) return '';
+    const parsed = Number.parseFloat(match[1]);
+    if (!Number.isFinite(parsed) || parsed < 0 || parsed > 24) return '';
+    return Math.round(parsed * 100) / 100;
+  }
+  return '';
+}
+
 export function coerceReciprocityCue(value: unknown): ReciprocityCue {
   if (typeof value !== 'string') return '';
   const trimmed = value.trim();
@@ -417,6 +435,7 @@ export function createDefaultDailyLog(dateStr = ''): DailyLogData {
       adherenceNotes: '',
     },
     morningRoutine: {
+      phoneUseHours: '',
       activeFocusAreas: [],
       primarySkills: [],
       targetInteractions: {
@@ -571,6 +590,9 @@ export function normalizeDailyLog(raw: unknown): DailyLogData {
     typeof obj.specificTargetInteraction === 'string' ? obj.specificTargetInteraction : '';
 
   const morningRoutine: DailyMorningRoutine = {
+    phoneUseHours: rawMorning
+      ? coercePhoneUseHours(rawMorning.phoneUseHours)
+      : coercePhoneUseHours(obj.phoneUseHours),
     activeFocusAreas: rawMorning
       ? coerceFocusAreaList(rawMorning.activeFocusAreas)
       : [],

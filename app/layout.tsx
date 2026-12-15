@@ -2,20 +2,20 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Communication Mastery Workbook',
+  title: 'Communication Mastery & Deliberate Practice Workbook',
   description:
-    'An interactive deliberate practice workbook for mastering the four core communication micro-skills, daily progressive tier logs, and weekly calibration.',
+    'A deliberate practice workbook for 8 unified communication skills, daily somatic & phone-use tracking, progressive practice tiers, and 5-minute weekly analytics reviews.',
   openGraph: {
-    title: 'Communication Mastery Workbook',
+    title: 'Communication Mastery & Deliberate Practice Workbook',
     description:
-      'An interactive deliberate practice workbook for mastering the four core communication micro-skills, daily progressive tier logs, and weekly calibration.',
+      'A deliberate practice workbook for 8 unified communication skills, daily somatic & phone-use tracking, progressive practice tiers, and 5-minute weekly analytics reviews.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Communication Mastery Workbook',
+    title: 'Communication Mastery & Deliberate Practice Workbook',
     description:
-      'An interactive deliberate practice workbook for mastering the four core communication micro-skills, daily progressive tier logs, and weekly calibration.',
+      'A deliberate practice workbook for 8 unified communication skills, daily somatic & phone-use tracking, progressive practice tiers, and 5-minute weekly analytics reviews.',
   },
 };
 

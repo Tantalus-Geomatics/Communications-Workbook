@@ -87,6 +87,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
     '',
     '## Part A: Morning Micro-Routine Intentions & Boundaries',
     '',
+    `- **Daily Phone Use (Hours):** ${typeof data.morningRoutine.phoneUseHours === 'number' ? `${data.morningRoutine.phoneUseHours} hrs` : '_Not entered_'}`,
     `1. **Active Focus Areas Today:** ${focusAreasText}`,
     `2. **Primary Micro-Skills Focus Today:** ${primarySkillsText}`,
     '3. **Target Interactions:**',
@@ -96,7 +97,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
     '4. **Boundaries to Maintain Today:**',
     `   - [${data.morningRoutine.boundaries.conflictPauseAndVoice ? 'x' : ' '}] **Conflict Resolution Boundary:** Pause 3s on jaw tightness; move sensitive/nuanced topics off text to voice or in-person.`,
     `   - [${data.morningRoutine.boundaries.personalOpenExit ? 'x' : ' '}] **Personal & Social Boundary:** Lead with other-focused curiosity & names; offer an open exit and honor Yellow/Red cues.`,
-    `   - [${data.morningRoutine.boundaries.businessValueAndFloor ? 'x' : ' '}] **Client & Business Boundary:** Peer-to-peer FM DJ pace; lead with tactical empathy while holding pricing & scope boundaries.`,
+    `   - [${data.morningRoutine.boundaries.businessValueAndFloor ? 'x' : ' '}] **Client & Business Boundary:** Calm, downward-inflecting peer pace; lead with empathy while holding pricing & scope boundaries.`,
     `   - [${data.morningRoutine.boundaries.somaticCutoffAndPace ? 'x' : ' '}] **Somatic Bandwidth Boundary:** Honor meal/exercise anchors, hard work stop, and evening eating cutoff.`,
     `   - **Custom Boundary Note:** ${fieldOrBlank(data.morningRoutine.boundaries.customBoundaryNote)}`,
     '',
@@ -120,7 +121,7 @@ export function formatDailyLogToMarkdown(data: DailyLogData): string {
       entry: data.tiers.tier2,
     },
     {
-      heading: '### Tier 3: Trusted Circle (Friends, Family, Builders & Peers)',
+      heading: '### Tier 3: Trusted Circle (Friends, Family, Colleagues & Peers)',
       opportunityLabel: 'Planned Opportunity',
       entry: data.tiers.tier3,
     },
@@ -189,19 +190,31 @@ export function formatWeeklyAnalyticsReportToMarkdown(
     `- **Average Sleep:** ${summary.avgSleepHours !== null ? `${summary.avgSleepHours} hrs` : '_N/A_'}`,
     `- **Average Digestive Comfort:** ${summary.avgDigestiveComfort !== null ? `${summary.avgDigestiveComfort} / 10` : '_N/A_'}`,
     `- **Average Energy:** ${summary.avgEnergy !== null ? `${summary.avgEnergy} / 10` : '_N/A_'}`,
+    `- **Average Phone Use:** ${summary.avgPhoneUseHours !== null ? `${summary.avgPhoneUseHours} hrs/day (${summary.phoneUseLoggedDays} days logged)` : '_N/A_'}`,
     `- **Schedule Anchor Adherence:** ${summary.scheduleAdherenceRate !== null ? `${summary.scheduleAdherenceRate}% (${summary.scheduleMetTotal}/${summary.scheduleTrackedTotal} anchors met)` : '_N/A_'}`,
     `- **Total Tier Practice Reps Logged:** ${summary.totalTierReps}`,
+    '',
+    '### Weekly Phone Use Breakdown',
+    '',
+    '| Week (Mon–Sun) | Avg Phone Use (hrs/day) | Logged Days |',
+    '| --- | --- | --- |',
+    ...(summary.weeklyPhoneUse.length > 0
+      ? summary.weeklyPhoneUse.map(
+          (w) =>
+            `| ${w.weekStart} to ${w.weekEnd} | ${w.avgPhoneUseHours} | ${w.loggedDays} |`
+        )
+      : ['| _No phone use logged_ | — | 0 |']),
     '',
     '### Eating Cut-Off & Food Correlation',
     '',
     `- **Automated Insight:** ${summary.cutoffComparison.insightText}`,
     '',
-    '| Date | Yesterday Eating Cut-Off | Yesterday Foods | GI (1–10) | Sleep (hrs) | Energy (1–10) | Schedule Met |',
-    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| Date | Yesterday Eating Cut-Off | Yesterday Foods | GI (1–10) | Sleep (hrs) | Energy (1–10) | Phone (hrs) | Schedule Met |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ];
 
   if (summary.trendPoints.length === 0) {
-    lines.push('| _No logs_ | — | — | — | — | — | — |');
+    lines.push('| _No logs_ | — | — | — | — | — | — | — |');
   } else {
     for (const pt of summary.trendPoints) {
       const giDisplay =
@@ -214,7 +227,7 @@ export function formatWeeklyAnalyticsReportToMarkdown(
         ? escapeTableCell(pt.yesterdayFoods)
         : '—';
       lines.push(
-        `| ${pt.date} | ${pt.yesterdayEatingCutoffTime || '—'} | ${foodsDisplay} | ${giDisplay} | ${pt.hoursSlept !== null ? pt.hoursSlept : '—'} | ${pt.overallEnergy !== null ? `${pt.overallEnergy}/10` : '—'} | ${pt.scheduleTrackedCount > 0 ? `${pt.scheduleMetCount}/${pt.scheduleTrackedCount}` : '—'} |`
+        `| ${pt.date} | ${pt.yesterdayEatingCutoffTime || '—'} | ${foodsDisplay} | ${giDisplay} | ${pt.hoursSlept !== null ? pt.hoursSlept : '—'} | ${pt.overallEnergy !== null ? `${pt.overallEnergy}/10` : '—'} | ${pt.phoneUseHours !== null ? pt.phoneUseHours : '—'} | ${pt.scheduleTrackedCount > 0 ? `${pt.scheduleMetCount}/${pt.scheduleTrackedCount}` : '—'} |`
       );
     }
   }
@@ -287,7 +300,8 @@ export function calculateDailyProgress(data: DailyLogData): {
 
   const filledScores =
     (typeof data.header.digestiveComfortScore === 'number' ? 1 : 0) +
-    (typeof data.header.overallEnergy === 'number' ? 1 : 0);
+    (typeof data.header.overallEnergy === 'number' ? 1 : 0) +
+    (typeof data.morningRoutine.phoneUseHours === 'number' ? 1 : 0);
 
   const hasMorningFocus =
     data.morningRoutine.activeFocusAreas.length > 0 ? 1 : 0;
@@ -325,7 +339,7 @@ export function calculateDailyProgress(data: DailyLogData): {
       t.safetyExitCheck.trim().length > 0
   ).length;
 
-  const totalFields = 15 + 2 + 4 + tierEntries.length * 2;
+  const totalFields = 15 + 3 + 4 + tierEntries.length * 2;
   const completedFields =
     filledStrings +
     filledScores +
