@@ -170,18 +170,18 @@ export default function ReferenceSheetView({
               href: '#operational-playbook',
               label: 'Operational Playbook (1A–1D)',
             },
-            { href: '#core-micro-skills', label: '8 Unified Skills' },
+            { href: '#core-micro-skills', label: '8 Core Skills' },
             {
               href: '#cheat-sheet-part-a',
-              label: 'Cheat Sheet Part A: Warmth & Influence',
+              label: 'Part A: Warmth & Influence',
             },
             {
               href: '#cheat-sheet-part-b',
-              label: 'Cheat Sheet Part B: Tactical Moves',
+              label: 'Part B: Key Moves',
             },
             {
               href: '#feelings-and-needs',
-              label: 'Cheat Sheet Part C: Feelings & Needs',
+              label: 'Part C: Feelings & Needs',
             },
           ].map((link) => (
             <a
@@ -491,7 +491,7 @@ export default function ReferenceSheetView({
               <span>Section 2 · Unified Skill Matrix</span>
             </div>
             <h3 className="text-xl font-bold text-[#0F172A] mt-0.5">
-              The 8 Unified Communication Skills
+              The 8 Communication Skills
             </h3>
             <p className="text-sm text-[#475569] mt-0.5">
               Each skill integrates core principles, tactical moves,{' '}
@@ -807,7 +807,7 @@ export default function ReferenceSheetView({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-[#78350F]">
             <BookOpenCheck className="h-4 w-4 text-[#92400E]" />
-            <span>Section 3 · Master Framework Cheat Sheet · Part A</span>
+            <span>Section 3 · Master Framework · Part A</span>
           </div>
           <h3 className="text-xl font-bold text-[#0F172A]">
             Part A: Relational Warmth &amp; Collaborative Influence
@@ -850,10 +850,10 @@ export default function ReferenceSheetView({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-bold text-[#1E3A5F]">
             <MessageSquareQuote className="h-4 w-4 text-[#1E3A5F]" />
-            <span>Section 3 · Master Framework Cheat Sheet · Part B</span>
+            <span>Section 3 · Master Framework · Part B</span>
           </div>
           <h3 className="text-xl font-bold text-[#0F172A]">
-            Part B: Tactical De-Escalation &amp; Negotiation Moves
+            Part B: De-Escalation &amp; Negotiation Moves
           </h3>
         </div>
 
@@ -902,7 +902,7 @@ export default function ReferenceSheetView({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-semibold text-[#1D5C59]">
-              Section 3 · Master Framework Cheat Sheet · Part C
+              Section 3 · Master Framework · Part C
             </p>
             <h3
               id="feelings-needs-heading"
@@ -944,7 +944,7 @@ export default function ReferenceSheetView({
                 { id: 'met', label: 'Met Feelings' },
                 { id: 'unmet', label: 'Unmet Feelings' },
                 { id: 'faux', label: 'Faux Feelings Translator' },
-                { id: 'needs', label: 'Universal Needs' },
+                { id: 'needs', label: 'Human Needs' },
               ] as const
             ).map((cat) => (
               <button
@@ -977,7 +977,7 @@ export default function ReferenceSheetView({
           {showMetOnScreen && (
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#134E4A] border-b border-[#E2E8F0] pb-2.5">
-                1. Exhaustive True Feelings When Needs Are Met (7 Categories)
+                1. True Feelings When Needs Are Met (7 Categories)
               </h4>
               {filteredVocab.feelingsMet.length === 0 ? (
                 <p className="text-xs text-[#64748B]">
@@ -1007,7 +1007,7 @@ export default function ReferenceSheetView({
           {showUnmetOnScreen && (
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#9A3412] border-b border-[#E2E8F0] pb-2.5">
-                2. Exhaustive True Feelings When Needs Are Not Met (10 Categories)
+                2. True Feelings When Needs Are Not Met (10 Categories)
               </h4>
               {filteredVocab.feelingsUnmet.length === 0 ? (
                 <p className="text-xs text-[#64748B]">
@@ -1043,7 +1043,7 @@ export default function ReferenceSheetView({
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <div className="space-y-1">
                 <h4 className="text-base font-bold text-[#0F172A]">
-                  3. Exhaustive &ldquo;Faux Feelings&rdquo; Translator (Evaluations &amp; Stories Disguised as Feelings)
+                  3. &ldquo;Faux Feelings&rdquo; Translator (Evaluations &amp; Stories Disguised as Feelings)
                 </h4>
                 <p className="text-xs leading-relaxed text-[#334155]">
                   {fullVocab.fauxFeelingsIntro}
@@ -1066,7 +1066,7 @@ export default function ReferenceSheetView({
                             Underlying True Feelings
                           </th>
                           <th className="py-3 px-4 text-xs font-bold text-[#134E4A]">
-                            Underlying Unmet Universal Needs
+                            Underlying Unmet Human Needs
                           </th>
                         </tr>
                       </thead>
@@ -1097,7 +1097,7 @@ export default function ReferenceSheetView({
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <div className="space-y-1 border-b border-[#E2E8F0] pb-2.5">
                 <h4 className="text-base font-bold text-[#1E3A5F]">
-                  4. Exhaustive Universal Human Needs (10 Categories)
+                  4. Human Needs (10 Categories)
                 </h4>
                 <p className="text-xs text-[#475569]">
                   {fullVocab.universalNeedsIntro}
@@ -1133,7 +1133,7 @@ export default function ReferenceSheetView({
           <div className="hidden print:block space-y-6">
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#134E4A] border-b border-[#E2E8F0] pb-2.5">
-                1. Exhaustive True Feelings When Needs Are Met
+                1. True Feelings When Needs Are Met
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {fullVocab.feelingsMet.map((group) => (
@@ -1154,7 +1154,7 @@ export default function ReferenceSheetView({
 
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#9A3412] border-b border-[#E2E8F0] pb-2.5">
-                2. Exhaustive True Feelings When Needs Are Not Met
+                2. True Feelings When Needs Are Not Met
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {fullVocab.feelingsUnmet.map((group) => (
@@ -1180,7 +1180,7 @@ export default function ReferenceSheetView({
 
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#0F172A]">
-                3. Exhaustive &ldquo;Faux Feelings&rdquo; Translator
+                3. &ldquo;Faux Feelings&rdquo; Translator
               </h4>
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -1192,7 +1192,7 @@ export default function ReferenceSheetView({
                       Underlying True Feelings
                     </th>
                     <th className="py-2 px-3 text-xs font-bold text-[#134E4A]">
-                      Underlying Unmet Universal Needs
+                      Underlying Unmet Human Needs
                     </th>
                   </tr>
                 </thead>
@@ -1216,7 +1216,7 @@ export default function ReferenceSheetView({
 
             <div className="print-section rounded-xl border border-[#CBD5E1] bg-white p-6 space-y-4">
               <h4 className="text-base font-bold text-[#1E3A5F] border-b border-[#E2E8F0] pb-2.5">
-                4. Exhaustive Universal Human Needs
+                4. Human Needs
               </h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {fullVocab.universalNeeds.map((group) => (

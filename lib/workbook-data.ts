@@ -6,13 +6,13 @@ import type {
 } from './workbook-types';
 
 export const WORKBOOK_INTRO = {
-  title: 'Unified Communication Mastery Reference Sheet (V4)',
+  title: 'Communication Reference Sheet',
   focusAreasSubtitle:
     'Life Focus Areas: Conflict Resolution | Personal & Social Connections | Client & Business Relationships',
   lead: 'Lasting change in how we communicate comes from deliberate, low-stakes repetition rather than forcing new habits in the middle of a high-stress moment. This unified workbook pairs somatic awareness, clean emotional literacy, relational warmth, and calm boundary-setting across Conflict Resolution, Personal & Social Connections, and Client & Business Relationships.',
   sections: [
     {
-      label: 'Section 1 — Operational Playbook & 8 Unified Skills',
+      label: 'Section 1 — Operational Playbook & 8 Core Skills',
       description:
         'Use the 30-Second Reset, 4-Step Real-Time Interaction Loop, Reciprocity Cues, all 8 Skills with 5 structured layers, Cheat Sheets A & B, and the complete Feelings & Needs Literacy Guide.',
     },
@@ -1051,9 +1051,9 @@ export const QUICK_REFERENCE_DATA: QuickReferenceData = {
     },
   ],
   feelingsAndNeeds: {
-    heading: 'Emotional & Needs Literacy: Feelings, Faux Feelings & Universal Needs',
+    heading: 'Emotional & Needs Literacy: Feelings, Faux Feelings & Human Needs',
     formula:
-      '"When [Neutral, Camera-Verifiable Observation], I feel [True Internal Feeling] because I need/value [Universal Human Need]. Would you be willing to / How can we [Specific, Doable Request]?"',
+      '"When [Neutral, Camera-Verifiable Observation], I feel [True Internal Feeling] because I need/value [Human Need]. Would you be willing to / How can we [Specific, Doable Request]?"',
     feelingsMet: [
       {
         category: 'Peaceful, Calm & Grounded',
@@ -1646,7 +1646,7 @@ export const QUICK_REFERENCE_DATA: QuickReferenceData = {
       },
     ],
     universalNeedsIntro:
-      'Universal needs are qualities every human requires to thrive—they never reference a specific person doing a specific action.',
+      'Core human needs are qualities everyone requires to thrive—they never reference a specific person doing a specific action.',
     universalNeeds: [
       {
         category: 'Connection, Belonging & Warmth',
